@@ -141,6 +141,92 @@ export default {
       });
     }
 
+    if (url.pathname === "/api/vision") {
+      if (request.method !== "POST") {
+        return json({ ok: false, error: "Method not allowed." }, 405, { ...cors, "Allow": "POST, OPTIONS" });
+      }
+
+      const declaredLength = Number(request.headers.get("Content-Length") || 0);
+      const MAX_VISION_BODY_BYTES = 1536 * 1024;
+      if (declaredLength > MAX_VISION_BODY_BYTES) {
+        return json({ ok: false, error: "La captura es demasiado grande." }, 413, cors);
+      }
+
+      let rawVision;
+      try { rawVision = await request.text(); }
+      catch { return json({ ok: false, error: "No se pudo leer la captura." }, 400, cors); }
+      if (new TextEncoder().encode(rawVision).byteLength > MAX_VISION_BODY_BYTES) {
+        return json({ ok: false, error: "La captura es demasiado grande." }, 413, cors);
+      }
+
+      let visionBody;
+      try { visionBody = JSON.parse(rawVision); }
+      catch { return json({ ok: false, error: "Solicitud de visión no válida." }, 400, cors); }
+
+      const mode = ["deredere", "tsundere", "skull"].includes(visionBody.mode) ? visionBody.mode : "deredere";
+      const image = typeof visionBody.image === "string" ? visionBody.image : "";
+      if (!image || image.length > 1400000 || image.length % 4 !== 0 ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(image)) {
+        return json({ ok: false, error: "La imagen JPEG no es válida o supera el límite." }, 400, cors);
+      }
+
+      const apiKey = mode === "skull" ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+      if (!apiKey) {
+        return json({ ok: false, error: mode === "skull"
+          ? "Cory Dark necesita GEMINI_SKULL_API_KEY para analizar imágenes."
+          : "La visión necesita GEMINI_API_KEY en Cloudflare." }, 503, cors);
+      }
+
+      const model = typeof env.GEMINI_MODEL === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(env.GEMINI_MODEL)
+        ? env.GEMINI_MODEL : DEFAULT_MODEL;
+      const systemPrompt = mode === "skull" ? SKULL_PROMPT : mode === "tsundere" ? TSUNDERE_PROMPT : SYSTEM_PROMPT;
+      const userPrompt = typeof visionBody.prompt === "string" && visionBody.prompt.trim()
+        ? visionBody.prompt.trim().slice(0, 500)
+        : "Describe brevemente lo que aparece en mi pantalla y ayúdame según el contexto. No inventes texto que no puedas leer.";
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+
+      let visionResponse;
+      try {
+        visionResponse = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [
+              { text: userPrompt },
+              { inlineData: { mimeType: "image/jpeg", data: image } }
+            ] }],
+            generationConfig: { maxOutputTokens: 700 }
+          }),
+          signal: AbortSignal.timeout(30000)
+        });
+      } catch {
+        return json({ ok: false, error: "No se pudo contactar con el servicio de visión." }, 502, cors);
+      }
+
+      let visionResult;
+      try { visionResult = await visionResponse.json(); }
+      catch { return json({ ok: false, error: "El servicio de visión devolvió una respuesta no válida." }, 502, cors); }
+      if (!visionResponse.ok) {
+        const message = typeof visionResult?.error?.message === "string"
+          ? visionResult.error.message.split(apiKey).join("[redacted]").slice(0, 300)
+          : "Gemini no pudo analizar esta captura.";
+        return json({
+          ok: false,
+          error: visionResponse.status === 429 ? "La visión alcanzó temporalmente el límite de solicitudes." : message,
+          providerStatus: visionResponse.status
+        }, visionResponse.status === 429 ? 429 : 502, cors);
+      }
+
+      const reply = visionResult?.candidates?.[0]?.content?.parts
+        ?.map(part => typeof part.text === "string" ? part.text : "").join("").trim();
+      if (!reply) return json({ ok: false, error: "Gemini no encontró contenido para describir." }, 502, cors);
+      return json({ ok: true, reply, model, provider: "google", mode }, 200, {
+        ...cors, "Cache-Control": "no-store"
+      });
+    }
+
     if (url.pathname !== "/api/chat") {
       return json({ ok: false, error: "Route not found." }, 404, cors);
     }
