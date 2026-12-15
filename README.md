@@ -22,7 +22,7 @@ El CSS y el service worker usan esa misma ruta. Si se reemplaza la imagen, hay q
 La interfaz usa el Worker:
 `https://cory-ai-api.gio09062009.workers.dev`
 
-Las claves `GEMINI_API_KEY`, `APY_GROQ` y `GEMINI_SKULL_API_KEY` permanecen como secretos en Cloudflare y no deben incluirse en los archivos públicos. El código fuente del Worker está versionado en `backups/worker-cory-ai-api-2026-12-15.js` y se mantiene sincronizado con Cloudflare.
+Las claves `GEMINI_API_KEY`, `APY_GROQ` y `GEMINI_SKULL_API_KEY` permanecen como secretos en Cloudflare y no deben incluirse en los archivos públicos. El código fuente mantenido del Worker está en `worker.js`. Antes de esta implementación se guardó el original en `backups/worker-cory-ai-api-original-2026-12-15.js`; también se conserva una copia de la versión Cory Dark.
 
 ## Publicar con GitHub Pages
 La rama principal es `main`. En GitHub:
