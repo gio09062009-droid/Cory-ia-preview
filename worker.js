@@ -58,8 +58,77 @@ export default {
         configured: Boolean(env.GEMINI_API_KEY),
         groqConfigured: Boolean(env.APY_GROQ),
         skullConfigured: Boolean(env.GEMINI_SKULL_API_KEY),
+        ttsConfigured: Boolean(env.UNREAL_SPEECH_API_KEY),
         model: env.GEMINI_MODEL || DEFAULT_MODEL
       }, 200, cors);
+    }
+
+    if (url.pathname === "/api/tts") {
+      if (request.method !== "POST") {
+        return json({ ok: false, error: "Method not allowed." }, 405, { ...cors, "Allow": "POST, OPTIONS" });
+      }
+      if (!env.UNREAL_SPEECH_API_KEY) {
+        return json({ ok: false, error: "La voz todavía no está configurada en el servidor." }, 503, cors);
+      }
+
+      let ttsBody;
+      try {
+        ttsBody = await request.json();
+      } catch {
+        return json({ ok: false, error: "Solicitud de voz no válida." }, 400, cors);
+      }
+
+      const text = typeof ttsBody.text === "string" ? ttsBody.text.trim() : "";
+      if (!text || text.length > 1000) {
+        return json({ ok: false, error: "El texto debe tener entre 1 y 1000 caracteres." }, 400, cors);
+      }
+
+      const mode = ["deredere", "tsundere", "skull"].includes(ttsBody.mode) ? ttsBody.mode : "deredere";
+      const voiceSettings = mode === "skull"
+        ? { VoiceId: "Lucia", Speed: "-0.05", Pitch: "0.98" }
+        : mode === "tsundere"
+          ? { VoiceId: "Lucia", Speed: "0.04", Pitch: "1.08" }
+          : { VoiceId: "Lucia", Speed: "0", Pitch: "1.03" };
+
+      let speechResponse;
+      try {
+        speechResponse = await fetch("https://api.v8.unrealspeech.com/stream", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + env.UNREAL_SPEECH_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            Text: text,
+            ...voiceSettings,
+            Bitrate: "128k",
+            Codec: "libmp3lame"
+          }),
+          signal: AbortSignal.timeout(30000)
+        });
+      } catch {
+        return json({ ok: false, error: "No se pudo contactar con el servicio de voz." }, 502, cors);
+      }
+
+      if (!speechResponse.ok) {
+        let providerMessage = "El servicio de voz rechazó la solicitud.";
+        try {
+          const errorData = await speechResponse.json();
+          if (typeof errorData?.message === "string") providerMessage = errorData.message.slice(0, 240);
+          else if (typeof errorData?.error === "string") providerMessage = errorData.error.slice(0, 240);
+        } catch {}
+        return json({ ok: false, error: providerMessage }, speechResponse.status === 429 ? 429 : 502, cors);
+      }
+
+      return new Response(speechResponse.body, {
+        status: 200,
+        headers: {
+          ...cors,
+          "Content-Type": speechResponse.headers.get("Content-Type") || "audio/mpeg",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }
+      });
     }
 
     if (url.pathname !== "/api/chat") {
