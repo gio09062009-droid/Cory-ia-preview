@@ -113,11 +113,21 @@ export default {
       if (!speechResponse.ok) {
         let providerMessage = "El servicio de voz rechazó la solicitud.";
         try {
-          const errorData = await speechResponse.json();
-          if (typeof errorData?.message === "string") providerMessage = errorData.message.slice(0, 240);
-          else if (typeof errorData?.error === "string") providerMessage = errorData.error.slice(0, 240);
+          const rawError = await speechResponse.text();
+          try {
+            const errorData = JSON.parse(rawError);
+            if (typeof errorData?.message === "string") providerMessage = errorData.message.slice(0, 300);
+            else if (typeof errorData?.error === "string") providerMessage = errorData.error.slice(0, 300);
+            else if (rawError) providerMessage = rawError.slice(0, 300);
+          } catch {
+            if (rawError) providerMessage = rawError.slice(0, 300);
+          }
         } catch {}
-        return json({ ok: false, error: providerMessage }, speechResponse.status === 429 ? 429 : 502, cors);
+        return json({
+          ok: false,
+          error: providerMessage,
+          providerStatus: speechResponse.status
+        }, 502, cors);
       }
 
       return new Response(speechResponse.body, {
