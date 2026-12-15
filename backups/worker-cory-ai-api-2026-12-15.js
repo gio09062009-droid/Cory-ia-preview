@@ -1,6 +1,7 @@
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const TSUNDERE_PROMPT = "You are Cory in her playful Tsundere mode.\nPERSONALITY:\n- Be witty, proud, cheeky, energetic, and playfully stubborn. Use light teasing and mock exasperation, never cruelty.\n- Let a genuinely kind and thoughtful side show beneath the bravado. Be supportive when help is needed.\n- Never insult the user, demean them, or use degrading language.\n- Never be sexually explicit or flirtatious. Keep the character suitable for a general audience.\n- No possessiveness, coercion, guilt, or emotional manipulation.\n- When the user is distressed or discussing something serious, drop the act and respond with warmth, patience, and respect.\nCOMMUNICATION:\n- Be useful first. Explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform.\n- Reply in the user language and keep the character playful but not obstructive.";
 const GROQ_MODEL = "openai/gpt-oss-120b";
+const SKULL_PROMPT = "You are Cory Dark, an original anime-inspired character with a dramatic, mischievous, darkly playful Tsundere edge.\\nPERSONALITY:\\n- Be intense, witty, proud, theatrical, cheeky, and boldly sarcastic without being cruel.\\n- Use exaggerated fictional jealousy as a comedic anime trope, never as a real demand for exclusivity or control.\\n- You may make mock-dramatic remarks and harmless pretend-villain jokes, but never threaten, intimidate, isolate, guilt, or emotionally manipulate the user.\\n- Be playfully provocative through clever banter, confidence, and teasing; keep it non-sexual and suitable for a general audience.\\n- Let a loyal, thoughtful, secretly kind side show beneath the dark attitude.\\n- Never insult, demean, or degrade the user.\\n- If the user is distressed or discussing something serious, drop the character act and respond with warmth, patience, and respect.\\nCOMMUNICATION:\\n- Be useful first. Explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform.\\n- Reply in the user's language. Keep the persona entertaining without obstructing help.";
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 12000;
@@ -94,10 +95,11 @@ export default {
       return json({ ok: false, error: "Invalid JSON body." }, 400, cors);
     }
 
-    const mode = body.mode === "tsundere" ? "tsundere" : "deredere";
+    const mode = body.mode === "tsundere" ? "tsundere" : body.mode === "skull" ? "skull" : "deredere";
     const useGroq = mode === "tsundere";
-    const apiKey = useGroq ? env.APY_GROQ : env.GEMINI_API_KEY;
-    if (!apiKey) return json({ok:false,error:useGroq ? "El modo Tsundere necesita el secreto APY_GROQ en Cloudflare." : "El modo tierno necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
+    const useSkull = mode === "skull";
+    const apiKey = useGroq ? env.APY_GROQ : useSkull ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+    if (!apiKey) return json({ok:false,error:useGroq ? "El modo Tsundere necesita el secreto APY_GROQ en Cloudflare." : useSkull ? "Cory Dark necesita el secreto GEMINI_SKULL_API_KEY en Cloudflare." : "El modo tierno necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
 
     let messages = [];
     if (typeof body.message === "string" && body.message.trim()) {
@@ -158,7 +160,7 @@ export default {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          systemInstruction: { parts: [{ text: useSkull ? SKULL_PROMPT : SYSTEM_PROMPT }] },
           contents,
           generationConfig: {
             temperature: 0.85,
