@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#100b19">
-  <meta name="description" content="Cory AI: una compañera virtual de personalidad dulce, alegre y comprensiva.">
+  <meta name="description" content="Cory AI: tres personalidades seleccionables, chat con IA y una compañera virtual adaptable.">
   <title>Cory AI</title>
   <link rel="manifest" href="manifest.webmanifest">
   <style>
@@ -58,7 +58,7 @@
     <div class="bottom"><span class="pill" id="notificationPill">🔔 Notificaciones apagadas</span><button class="pill" id="notificationButton">Activar 15 min</button><span class="pill">Cory v1.0</span></div>
   </main>
   <div class="toast" id="toast" role="status"></div>
-  <section class="modal" id="detailsModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal-card"><h2 id="detailsTitle">Sobre Cory</h2><p>Cory tiene dos personalidades seleccionables desde el menú ⋮: 😇 Deredere, dulce y comprensiva con Google Gemini; y 😈 Tsundere, orgullosa, bromista y juguetona con Groq. Ambas comparten el historial local. En temas serios, las dos responden con empatía y respeto.</p><p><strong>Funciones disponibles:</strong> chat con IA, cambio de personalidad, historial local, tema claro/oscuro y lectura de respuestas si el navegador admite voz.</p><p><strong>En desarrollo:</strong> avatar animado, modo flotante real y notificaciones fiables en segundo plano.</p><button id="closeDetails">Entendido</button></div></section>
+  <section class="modal" id="detailsModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal-card"><h2 id="detailsTitle">Sobre Cory</h2><p>Cory tiene tres personalidades seleccionables desde el menú ⋮: 😇 Deredere, dulce y comprensiva con Google Gemini; 😈 Tsundere, orgullosa, bromista y juguetona con Groq; y 💀 Cory Dark, intensa, sarcástica y teatral con Gemini independiente. Las tres comparten el historial local. En temas serios, todas responden con empatía y respeto.</p><p><strong>Funciones disponibles:</strong> chat con IA, cambio de personalidad, historial local, tema claro/oscuro y lectura de respuestas si el navegador admite voz.</p><p><strong>En desarrollo:</strong> avatar animado, modo flotante real y notificaciones fiables en segundo plano.</p><button id="closeDetails">Entendido</button></div></section>
   <script>
     const API_URL = "https://cory-ai-api.gio09062009.workers.dev";
     const STORAGE_KEY = "cory_ai_chat_v1";
