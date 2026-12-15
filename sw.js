@@ -1,5 +1,5 @@
-const CACHE_NAME = "cory-ai-v4";
-const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./assets/file_0000000063e88212bc6dd4e89c310c31.png"];
+const CACHE_NAME = "cory-ai-v5-livliv";
+const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./assets/file_0000000063e88212bc6dd4e89c310c31.png", "./assets/livliv/1215-1074c5.livliv"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
 });
