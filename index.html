@@ -30,9 +30,35 @@
     @media(min-width:760px){.app{padding:18px 22px}.chat{max-height:calc(100vh - 130px)}.messages{padding:22px 24px}.composer{padding:15px}.bubble{font-size:15px}.app{gap:14px}}
     @media(max-width:430px){.app{padding-left:9px;padding-right:9px;gap:8px}.chat{border-radius:20px}.chat-top{padding:12px}.messages{padding:14px 10px}.composer{padding:9px}.bottom{gap:5px}.pill{font-size:10px;padding:6px 9px}.small-btn{padding:7px 8px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+    .livliv-notice{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,rgba(125,76,155,.34),transparent 58%),rgba(9,6,15,.97);backdrop-filter:blur(18px);overflow-y:auto}
+    .livliv-notice[hidden]{display:none}.livliv-notice-card{width:min(100%,620px);max-height:100%;overflow-y:auto;border:1px solid rgba(220,190,255,.22);border-radius:24px;padding:clamp(20px,5vw,34px);background:linear-gradient(155deg,rgba(36,25,51,.98),rgba(17,12,28,.99));box-shadow:0 24px 90px #0009}.livliv-notice-kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d7a8f6}.livliv-notice h1{font-size:clamp(25px,6vw,34px);margin:9px 0 10px}.livliv-notice h2{font-size:15px;margin:22px 0 8px;color:#f0c8e5}.livliv-notice p,.livliv-notice li{font-size:14px;line-height:1.62;color:#e1d5e9}.livliv-notice ul{padding-left:21px;margin:8px 0}.livliv-notice li{padding:2px 0}.livliv-notice .notice-lead{font-size:15px;color:#fff;margin:0}.livliv-notice .notice-small{font-size:12px;color:#bcaec7;margin-top:16px}.livliv-accept{width:100%;min-height:50px;margin-top:20px;border:0;border-radius:15px;background:linear-gradient(135deg,#c38cff,#f0b2d5);color:#261632;font-weight:800;font-size:15px;box-shadow:0 10px 30px #b77ce844}
+    @media(max-width:430px){.livliv-notice{padding-left:10px;padding-right:10px}.livliv-notice-card{border-radius:20px;padding:20px}.livliv-notice p,.livliv-notice li{font-size:13px}}
   </style>
 </head>
 <body>
+  <section class="livliv-notice" id="livlivNotice" role="dialog" aria-modal="true" aria-labelledby="livlivNoticeTitle">
+    <div class="livliv-notice-card">
+      <div class="livliv-notice-kicker">Una experiencia virtual interactiva</div>
+      <h1 id="livlivNoticeTitle">Bienvenido a Cory AI</h1>
+      <p class="notice-lead">¡Antes de comenzar, queremos contarte algo!</p>
+      <p>Cory utiliza un personaje virtual 2.5D desarrollado con tecnología de LivLiv para ofrecer una experiencia más interactiva.</p>
+      <h2>Sobre el personaje</h2>
+      <ul>
+        <li>El avatar puede mostrar expresiones y movimientos.</li>
+        <li>Puede sincronizar los movimientos de su boca con la voz.</li>
+        <li>Sus reacciones pueden cambiar según la personalidad seleccionada: 😇, 😈 o 💀.</li>
+        <li>El avatar puede permanecer visible mientras escribís, incluso cuando aparece el teclado.</li>
+      </ul>
+      <h2>Privacidad y funcionamiento</h2>
+      <p>Las expresiones del personaje son animaciones digitales. No representan emociones reales ni implican que el avatar pueda verte o escucharte, salvo que alguna función específica solicite y tenga habilitado ese permiso.</p>
+      <p>El uso del personaje está sujeto a las condiciones y autorizaciones de su creador.</p>
+      <p>Al continuar, confirmás que leíste y comprendiste este aviso.</p>
+      <button class="livliv-accept" id="livlivAccept">De acuerdo, entrar a Cory</button>
+      <p class="notice-small">Tecnología y personaje virtual: LivLiv. Cory AI es un proyecto independiente.</p>
+    </div>
+  </section>
+
   <main class="app">
     <header>
       <div class="brand"><div class="brand-mark">✦</div><div><h1>Cory AI</h1><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Conectando...</span></div></div></div>
@@ -60,6 +86,15 @@
   <div class="toast" id="toast" role="status"></div>
   <section class="modal" id="detailsModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal-card"><h2 id="detailsTitle">Sobre Cory</h2><p>Cory tiene tres personalidades seleccionables desde el menú ⋮: 😇 Deredere, dulce y comprensiva con Google Gemini; 😈 Tsundere, orgullosa, bromista y juguetona con Google Gemini; y 💀 Cory Dark, intensa, sarcástica y teatral con Gemini independiente. Las tres comparten el historial local. En temas serios, todas responden con empatía y respeto.</p><p><strong>Funciones disponibles:</strong> chat con IA, cambio de personalidad, historial local, tema claro/oscuro y lectura de respuestas si el navegador admite voz.</p><p><strong>En desarrollo:</strong> avatar animado, modo flotante real y notificaciones fiables en segundo plano.</p><button id="closeDetails">Entendido</button></div></section>
   <script>
+
+    const LIVLIV_NOTICE_KEY = "cory_ai_livliv_notice_v1";
+    const livlivNotice = document.getElementById("livlivNotice");
+    if (localStorage.getItem(LIVLIV_NOTICE_KEY) === "accepted") livlivNotice.hidden = true;
+    document.getElementById("livlivAccept").addEventListener("click", () => {
+      localStorage.setItem(LIVLIV_NOTICE_KEY, "accepted");
+      livlivNotice.hidden = true;
+      document.getElementById("messageInput").focus({preventScroll:true});
+    });
     const API_URL = "https://cory-ai-api.gio09062009.workers.dev";
     const STORAGE_KEY = "cory_ai_chat_v1";
     const THEME_KEY = "cory_ai_theme_v1";
