@@ -1,0 +1,10 @@
+{
+  "name": "Cory AI",
+  "short_name": "Cory",
+  "description": "Chat con Cory AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#100b19",
+  "theme_color": "#100b19",
+  "icons": []
+}
