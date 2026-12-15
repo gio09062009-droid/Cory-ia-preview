@@ -22,7 +22,7 @@
     .chat-top{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.chat-title{font-weight:700;font-size:14px}.chat-sub{font-size:12px;color:var(--muted);margin-top:3px}.chat-actions{display:flex;gap:7px}.small-btn{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:11px;padding:8px 10px;font-size:12px;min-height:38px}
     .messages{flex:1;min-height:0;overflow-y:auto;padding:18px 14px 22px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}.welcome{margin:auto;max-width:340px;text-align:center;padding:20px 14px;color:var(--text)}.welcome .spark{font-size:34px}.welcome h2{font-size:21px;margin:10px 0 7px}.welcome p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
     .msg{max-width:min(84%,620px);display:flex;flex-direction:column;gap:5px;animation:appear .18s ease-out}.msg.user{align-self:flex-end;align-items:flex-end}.msg.cory{align-self:flex-start;align-items:flex-start}.bubble{padding:11px 14px;border-radius:17px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:linear-gradient(135deg,#7950a7,#68418f);color:white;border-bottom-right-radius:5px}.cory .bubble{background:var(--panel-strong);border:1px solid var(--line);border-bottom-left-radius:5px}.meta{font-size:10px;color:var(--muted);padding:0 5px}.typing{display:flex;gap:4px;padding:15px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce .9s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
-    .composer{padding:12px;border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:8px;background:rgba(10,7,16,.15)}.composer textarea{resize:none;flex:1;min-height:46px;max-height:120px;border-radius:15px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text);padding:13px 14px;outline:none;font-size:14px;line-height:1.35}.composer textarea:focus{border-color:var(--accent)}.send{height:46px;min-width:48px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#24152d;font-size:20px;font-weight:800}.send:disabled{opacity:.45;cursor:not-allowed}
+    .composer{padding:12px;border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:8px;background:rgba(10,7,16,.15)}.composer textarea{resize:none;flex:1;min-height:46px;max-height:120px;border-radius:15px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text);padding:13px 14px;outline:none;font-size:14px;line-height:1.35}.composer textarea:focus{border-color:var(--accent)}.send{height:46px;min-width:48px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#24152d;font-size:20px;font-weight:800}.send:disabled{opacity:.45;cursor:not-allowed}.mic-btn{height:46px;min-width:46px;border:1px solid var(--line);border-radius:15px;background:var(--panel-strong);color:var(--text);font-size:19px}.mic-btn.listening{border-color:#ef7777;background:rgba(210,65,85,.2);box-shadow:0 0 0 3px rgba(230,90,110,.12)}
     .bottom{display:flex;justify-content:center;gap:9px;flex-shrink:0;padding-bottom:4px}.pill{font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 11px;backdrop-filter:blur(10px)}
     .toast{position:fixed;left:50%;bottom:calc(85px + env(safe-area-inset-bottom));transform:translate(-50%,15px);opacity:0;pointer-events:none;background:var(--panel-strong);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px;z-index:20;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
     .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:20px;z-index:30}.modal[hidden]{display:none}.modal-card{width:min(100%,390px);background:var(--panel-strong);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.modal-card h2{margin:0 0 9px;font-size:18px}.modal-card p{color:var(--muted);font-size:13px;line-height:1.55}.modal-card button{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);margin-top:7px}
@@ -55,7 +55,7 @@
       <div class="messages" id="messages" aria-live="polite">
         <div class="welcome" id="welcome"><div class="spark">🦊</div><h2>¡Holaaa! ¿Cómo estás?</h2><p>¡Qué alegría leerte! Estoy acá para escucharte, charlar y ayudarte con lo que necesites. ¿Qué hacemos hoy?</p></div>
       </div>
-      <form class="composer" id="chatForm"><textarea id="messageInput" rows="1" maxlength="12000" aria-label="Escribe tu mensaje" placeholder="Escribile algo a Cory..."></textarea><button class="send" id="sendButton" aria-label="Enviar mensaje">➤</button></form>
+      <form class="composer" id="chatForm"><textarea id="messageInput" rows="1" maxlength="12000" aria-label="Escribe tu mensaje" placeholder="Escribile algo a Cory..."></textarea><button class="mic-btn" id="micButton" type="button" aria-label="Dictar mensaje" title="Hablar con Cory">🎙️</button><button class="send" id="sendButton" aria-label="Enviar mensaje">➤</button></form>
     </section>
     <div class="bottom"><span class="pill" id="notificationPill">🔔 Notificaciones apagadas</span><button class="pill" id="notificationButton">Activar 15 min</button><span class="pill">Cory v1.0</span></div>
   </main>
@@ -170,6 +170,58 @@
     let currentAudio=null;let currentAudioUrl=null;
     async function speak(text){if(!voiceEnabled)return;try{if(avatarSpeech)avatarSpeech.stop();if(currentAudio){currentAudio.pause();currentAudio=null}if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}const response=await fetch(API_URL+"/api/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:text.slice(0,1000),mode:personalityMode})});if(!response.ok){let detail="HTTP "+response.status;try{const data=await response.json();detail=(data.error||detail)+(data.providerStatus?" · servicio externo HTTP "+data.providerStatus:"")}catch{}throw new Error(detail)}const audioBlob=await response.blob();if(!audioBlob.size)throw new Error("El audio llegó vacío.");if(avatarSpeech){await avatarSpeech.say(audioBlob)}else{currentAudioUrl=URL.createObjectURL(audioBlob);currentAudio=new Audio(currentAudioUrl);currentAudio.onended=()=>{if(currentAudioUrl)URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null;currentAudio=null};await currentAudio.play()}}catch(error){toast("No se pudo reproducir la voz: "+error.message,12000)}}
     function setAudio(enabled){voiceEnabled=enabled;localStorage.setItem(AUDIO_KEY,String(enabled));$("audioButton").textContent=enabled?"🔊 Voz":"🔇 Voz";$("audioMenuButton").textContent=enabled?"🔊　Voz: activada":"🔇　Voz: desactivada";if(!enabled&&avatarSpeech)avatarSpeech.stop();if(!enabled&&currentAudio){currentAudio.pause();currentAudio=null}if(!enabled&&currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}}
+    const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+    let speechRecognition=null;
+    let micListening=false;
+    function setMicListening(active){
+      micListening=active;
+      const button=$("micButton");
+      button.classList.toggle("listening",active);
+      button.textContent=active?"⏹️":"🎙️";
+      button.setAttribute("aria-label",active?"Detener dictado":"Dictar mensaje");
+      button.title=active?"Detener dictado":"Hablar con Cory";
+    }
+    function initSpeechInput(){
+      const button=$("micButton");
+      if(!SpeechRecognitionAPI){
+        button.addEventListener("click",()=>toast("Tu navegador no admite dictado por voz. Probá con un navegador compatible."));
+        return;
+      }
+      speechRecognition=new SpeechRecognitionAPI();
+      speechRecognition.lang="es-PY";
+      speechRecognition.continuous=false;
+      speechRecognition.interimResults=false;
+      speechRecognition.maxAlternatives=1;
+      speechRecognition.onresult=(event)=>{
+        let transcript="";
+        for(let i=event.resultIndex;i<event.results.length;i++){
+          if(event.results[i].isFinal)transcript+=event.results[i][0].transcript;
+        }
+        if(transcript.trim()){
+          const input=$("messageInput");
+          const prefix=input.value.trim()?input.value.trim()+" ":"";
+          input.value=prefix+transcript.trim();
+          input.dispatchEvent(new Event("input",{bubbles:true}));
+          input.focus();
+          toast("Voz convertida a texto. Revisalo y enviá cuando quieras.");
+        }
+      };
+      speechRecognition.onerror=(event)=>{
+        const messages={
+          "not-allowed":"No se concedió permiso para usar el micrófono.",
+          "service-not-allowed":"El navegador bloqueó el reconocimiento de voz.",
+          "no-speech":"No se detectó voz. Intentá de nuevo.",
+          "audio-capture":"No se encontró un micrófono disponible."
+        };
+        toast(messages[event.error]||"No se pudo reconocer la voz: "+event.error);
+      };
+      speechRecognition.onend=()=>setMicListening(false);
+      button.addEventListener("click",()=>{
+        if(micListening){speechRecognition.stop();setMicListening(false);return;}
+        try{speechRecognition.start();setMicListening(true);}
+        catch(error){setMicListening(false);toast("No se pudo iniciar el micrófono. Esperá un momento e intentá otra vez.");}
+      });
+    }
     async function checkApi(){try{const r=await fetch(API_URL+"/health",{cache:"no-store"});const d=await r.json();setStatus(r.ok&&d.ok,r.ok&&d.ok?(d.ttsConfigured?"Cory conectada · voz lista":"Cory conectada · voz pendiente"):"API no disponible");}catch{setStatus(false,"Sin conexión con la API")}}
     async function enableNotifications(){if(!("Notification"in window)){toast("Tu navegador no admite notificaciones.");return}const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;if(permission!=="granted"){toast("No se concedió permiso para notificaciones.");return}notificationsUntil=Date.now()+15*60*1000;$("notificationPill").textContent="🔔 Activas · 15 min";$("notificationButton").textContent="Desactivar";clearTimeout(notificationTimer);notificationTimer=setTimeout(disableNotifications,15*60*1000);toast("Notificaciones activadas durante 15 minutos.")}
     function disableNotifications(){notificationsUntil=0;clearTimeout(notificationTimer);$("notificationPill").textContent="🔔 Notificaciones apagadas";$("notificationButton").textContent="Activar 15 min";toast("Notificaciones desactivadas.")}
@@ -179,7 +231,7 @@
     $("personalityButton").addEventListener("click",()=>{personalityMode=personalityMode==="tsundere"?"deredere":"tsundere";localStorage.setItem(MODE_KEY,personalityMode);updatePersonalityUI();closeMenu();toast(personalityMode==="tsundere"?"😈 Modo Tsundere activado · Gemini":"😇 Modo tierno activado · Gemini");});
     $("themeButton").addEventListener("click",()=>{setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");closeMenu()});
     $("detailsButton").addEventListener("click",()=>{$("detailsModal").hidden=false;closeMenu()});$("closeDetails").addEventListener("click",()=>$("detailsModal").hidden=true);$("detailsModal").addEventListener("click",e=>{if(e.target===$("detailsModal"))$("detailsModal").hidden=true});
-    $("audioButton").addEventListener("click",()=>setAudio(!voiceEnabled));$("audioMenuButton").addEventListener("click",()=>{setAudio(!voiceEnabled);closeMenu()});
+    $("audioButton").addEventListener("click",()=>setAudio(!voiceEnabled));initSpeechInput();$("audioMenuButton").addEventListener("click",()=>{setAudio(!voiceEnabled);closeMenu()});
     $("clearButton").addEventListener("click",()=>{if(confirm("¿Borrar todo el historial guardado en este dispositivo?")){history=[];saveHistory();renderHistory();toast("Conversación borrada.")}closeMenu()});
     $("notificationButton").addEventListener("click",()=>notificationsUntil>Date.now()?disableNotifications():enableNotifications());
     $("floatButton").addEventListener("click",()=>toast("El modo flotante todavía está en desarrollo."));
