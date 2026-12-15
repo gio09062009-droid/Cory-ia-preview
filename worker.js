@@ -85,10 +85,10 @@ export default {
 
       const mode = ["deredere", "tsundere", "skull"].includes(ttsBody.mode) ? ttsBody.mode : "deredere";
       const voiceSettings = mode === "skull"
-        ? { VoiceId: "Lucia", Speed: "-0.05", Pitch: "0.98" }
+        ? { VoiceId: "Lucía", Speed: "-0.05", Pitch: "0.98" }
         : mode === "tsundere"
-          ? { VoiceId: "Lucia", Speed: "0.04", Pitch: "1.08" }
-          : { VoiceId: "Lucia", Speed: "0", Pitch: "1.03" };
+          ? { VoiceId: "Lucía", Speed: "0.04", Pitch: "1.08" }
+          : { VoiceId: "Lucía", Speed: "0", Pitch: "1.03" };
 
       let speechResponse;
       try {
