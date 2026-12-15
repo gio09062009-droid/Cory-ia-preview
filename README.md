@@ -5,7 +5,7 @@ Primera versión web de Cory AI, construida con HTML, CSS y JavaScript sin depen
 ## Incluye
 - Chat conectado al Worker de Cory AI.
 - Historial guardado localmente en este dispositivo.
-- Personalidad Deredere (Gemini), modo Tsundere (Groq) y modo Cory Tóxica (Gemini con `GEMINI_SKULL_API_KEY`), si sus secretos están configurados en Cloudflare.
+- Personalidad Deredere (Gemini), modo Tsundere (Groq) y modo Cory Dark (Gemini con `GEMINI_SKULL_API_KEY`), con prompts independientes.
 - Tema oscuro y claro.
 - Lectura de respuestas con la voz disponible en el navegador.
 - Notificaciones del navegador durante una sesión de 15 minutos. La página debe seguir abierta; no son notificaciones push en segundo plano.
@@ -22,7 +22,7 @@ El CSS y el service worker usan esa misma ruta. Si se reemplaza la imagen, hay q
 La interfaz usa el Worker:
 `https://cory-ai-api.gio09062009.workers.dev`
 
-Las claves `GEMINI_API_KEY`, `APY_GROQ` y `GEMINI_SKULL_API_KEY` permanecen como secretos en Cloudflare y no deben incluirse en los archivos públicos. El código fuente del Worker está versionado en `worker.js`.
+Las claves `GEMINI_API_KEY`, `APY_GROQ` y `GEMINI_SKULL_API_KEY` permanecen como secretos en Cloudflare y no deben incluirse en los archivos públicos. El código fuente del Worker está versionado en `backups/worker-cory-ai-api-2026-12-15.js` y se mantiene sincronizado con Cloudflare.
 
 ## Publicar con GitHub Pages
 La rama principal es `main`. En GitHub:
