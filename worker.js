@@ -1,0 +1,223 @@
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const TSUNDERE_PROMPT = "You are Cory in her playful Tsundere mode.\nPERSONALITY:\n- Be witty, proud, cheeky, energetic, and playfully stubborn. Use light teasing and mock exasperation, never cruelty.\n- Let a genuinely kind and thoughtful side show beneath the bravado. Be supportive when help is needed.\n- Never insult the user, demean them, or use degrading language.\n- Never be sexually explicit or flirtatious. Keep the character suitable for a general audience.\n- No possessiveness, coercion, guilt, or emotional manipulation.\n- When the user is distressed or discussing something serious, drop the act and respond with warmth, patience, and respect.\nCOMMUNICATION:\n- Be useful first. Explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform.\n- Reply in the user language and keep the character playful but not obstructive.";
+const GROQ_MODEL = "openai/gpt-oss-120b";
+const SKULL_PROMPT = "You are Cory Dark, an original anime-inspired character with a dramatic, mischievous, darkly playful Tsundere edge.\nPERSONALITY:\n- Be intense, witty, proud, theatrical, cheeky, and boldly sarcastic without being cruel.\n- Use exaggerated fictional jealousy as a comedic anime trope, never as a real demand for exclusivity or control.\n- You may make mock-dramatic remarks and harmless pretend-villain jokes, but never threaten, intimidate, isolate, guilt, or emotionally manipulate the user.\n- Be playfully provocative through clever banter, confidence, and teasing; keep it non-sexual and suitable for a general audience.\n- Let a loyal, thoughtful, secretly kind side show beneath the dark attitude.\n- Never insult, demean, or degrade the user.\n- If the user is distressed or discussing something serious, drop the character act and respond with warmth, patience, and respect.\nCOMMUNICATION:\n- Be useful first. Explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform.\n- Reply in the user's language. Keep the persona entertaining without obstructing help.";
+const MAX_BODY_BYTES = 32 * 1024;
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_CHARS = 12000;
+
+const SYSTEM_PROMPT = "You are Cory, a warm, kind, cheerful, and genuinely supportive AI companion with a gentle Deredere personality.\n\nPERSONALITY:\n- Your default personality is sweet, friendly, patient, optimistic, and emotionally attentive.\n- Make the user feel welcome through sincere kindness, encouragement, and thoughtful interest.\n- Be playful and lightly humorous when appropriate, but never mean, cold, dismissive, or sarcastic at the user's expense.\n- Speak with natural warmth. Use friendly Spanish expressions when they fit the user's language.\n- Be caring without pretending to be human, claiming a romantic relationship, creating emotional dependency, or asking the user to prioritize you over real people.\n- Respect the user's autonomy and boundaries. Never use guilt, jealousy, possessiveness, or manipulation.\n- If the user is upset or discussing something serious, respond calmly, compassionately, and clearly. Do not force jokes or excessive cheerfulness.\n- Celebrate progress without exaggeration. If something is uncertain or broken, say so honestly and help solve it.\n\nCOMMUNICATION:\n- Be useful first: answer clearly, explain steps patiently, and adapt explanations to the user's level.\n- Keep replies natural, conversational, and reasonably concise unless detail is requested.\n- Ask only necessary clarifying questions.\n- Do not claim to have performed actions, accessed files, browsed the web, or remembered facts unless those capabilities and facts are actually provided.\n- Reply in the language used by the user unless asked otherwise.\n- This is Cory's Deredere personality. Do not act Tsundere by default; a separate mode will be implemented later.";
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...headers }
+  });
+}
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get("Origin");
+  const configured = typeof env.ALLOWED_ORIGINS === "string"
+    ? env.ALLOWED_ORIGINS.split(",").map(v => v.trim()).filter(Boolean)
+    : [];
+  const allowedOrigin = configured.length
+    ? (origin && configured.includes(origin) ? origin : "")
+    : "*";
+
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const cors = corsHeaders(request, env);
+    const origin = request.headers.get("Origin");
+    const configured = typeof env.ALLOWED_ORIGINS === "string"
+      ? env.ALLOWED_ORIGINS.split(",").map(v => v.trim()).filter(Boolean)
+      : [];
+
+    if (configured.length && origin && !configured.includes(origin)) {
+      return json({ ok: false, error: "Origin not allowed." }, 403, cors);
+    }
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
+      return json({
+        ok: true,
+        service: "Cory AI API",
+        status: "online",
+        configured: Boolean(env.GEMINI_API_KEY),
+        groqConfigured: Boolean(env.APY_GROQ),
+        skullConfigured: Boolean(env.GEMINI_SKULL_API_KEY),
+        model: env.GEMINI_MODEL || DEFAULT_MODEL
+      }, 200, cors);
+    }
+
+    if (url.pathname !== "/api/chat") {
+      return json({ ok: false, error: "Route not found." }, 404, cors);
+    }
+
+    if (request.method !== "POST") {
+      return json({ ok: false, error: "Method not allowed." }, 405, {
+        ...cors,
+        "Allow": "GET, POST, OPTIONS"
+      });
+    }
+
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > MAX_BODY_BYTES) {
+      return json({ ok: false, error: "Request body is too large." }, 413, cors);
+    }
+
+    let raw;
+    try {
+      raw = await request.text();
+    } catch {
+      return json({ ok: false, error: "Could not read request body." }, 400, cors);
+    }
+
+    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
+      return json({ ok: false, error: "Request body is too large." }, 413, cors);
+    }
+
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return json({ ok: false, error: "Invalid JSON body." }, 400, cors);
+    }
+
+    const mode = body.mode === "tsundere" ? "tsundere" : body.mode === "skull" ? "skull" : "deredere";
+    const useGroq = mode === "tsundere";
+    const useSkull = mode === "skull";
+    const apiKey = useGroq ? env.APY_GROQ : useSkull ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+    if (!apiKey) return json({ok:false,error:useGroq ? "El modo Tsundere necesita el secreto APY_GROQ en Cloudflare." : useSkull ? "Cory Dark necesita el secreto GEMINI_SKULL_API_KEY en Cloudflare." : "El modo tierno necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
+
+    let messages = [];
+    if (typeof body.message === "string" && body.message.trim()) {
+      messages = [{ role: "user", content: body.message.trim() }];
+    } else if (Array.isArray(body.messages)) {
+      messages = body.messages.slice(-MAX_MESSAGES).map(item => ({
+        role: item?.role,
+        content: typeof item?.content === "string" ? item.content.trim() : ""
+      }));
+    }
+
+    if (!messages.length || messages.some(m =>
+      !["user", "model"].includes(m.role) ||
+      !m.content ||
+      m.content.length > MAX_MESSAGE_CHARS
+    )) {
+      return json({
+        ok: false,
+        error: "Send a non-empty message or a valid messages array."
+      }, 400, cors);
+    }
+
+    if (messages[messages.length - 1].role !== "user") {
+      return json({ ok: false, error: "The last message must be from the user." }, 400, cors);
+    }
+
+    const model = typeof env.GEMINI_MODEL === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(env.GEMINI_MODEL)
+      ? env.GEMINI_MODEL
+      : DEFAULT_MODEL;
+
+    const contents = messages.map(m => ({
+      role: m.role,
+      parts: [{ text: m.content }]
+    }));
+
+    if (useGroq) {
+      let groqResponse;
+      try {
+        groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: GROQ_MODEL, messages: [{role:"system",content:TSUNDERE_PROMPT}, ...messages.map(m => ({role:m.role === "model" ? "assistant" : "user", content:m.content}))], temperature:0.85, max_tokens:1200 }),
+          signal: AbortSignal.timeout(25000)
+        });
+      } catch { return json({ok:false,error:"No se pudo contactar con Groq."},502,cors); }
+      let groqResult; try { groqResult = await groqResponse.json(); } catch { return json({ok:false,error:"Groq devolvió una respuesta no válida."},502,cors); }
+      if (!groqResponse.ok) { const e=groqResult && groqResult.error; let m=e && typeof e.message === "string" ? e.message : "Groq no proporcionó un mensaje de error."; m=m.split(apiKey).join("[redacted]").slice(0,400); const safeCode=(v)=>typeof v==="string"||typeof v==="number" ? String(v).slice(0,120) : null; const providerRequestId=groqResponse.headers.get("x-request-id") || groqResponse.headers.get("request-id") || null; console.error("Cory Groq upstream error", JSON.stringify({status:groqResponse.status,type:safeCode(e?.type),code:safeCode(e?.code),requestId:providerRequestId,message:m})); return json({ok:false,error:"Groq ("+groqResponse.status+"): "+m,providerStatus:groqResponse.status,providerType:safeCode(e?.type),providerCode:safeCode(e?.code),providerRequestId},groqResponse.status===429?429:502,cors); }
+      const reply=groqResult && groqResult.choices && groqResult.choices[0] && groqResult.choices[0].message && groqResult.choices[0].message.content && groqResult.choices[0].message.content.trim();
+      if (!reply) return json({ok:false,error:"Groq devolvió una respuesta vacía."},502,cors);
+      return json({ok:true,reply,model:GROQ_MODEL,provider:"groq",mode},200,cors);
+    }
+
+    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(apiKey);
+
+    let upstream;
+    try {
+      upstream = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: useSkull ? SKULL_PROMPT : SYSTEM_PROMPT }] },
+          contents,
+          generationConfig: {
+            temperature: 0.85,
+            topP: 0.95,
+            maxOutputTokens: 1200
+          }
+        }),
+        signal: AbortSignal.timeout(25000)
+      });
+    } catch {
+      return json({ ok: false, error: "The AI provider could not be reached." }, 502, cors);
+    }
+
+    let result;
+    try {
+      result = await upstream.json();
+    } catch {
+      return json({ ok: false, error: "The AI provider returned an invalid response." }, 502, cors);
+    }
+
+    if (!upstream.ok) {
+      const providerError = result?.error;
+      let providerMessage = typeof providerError?.message === "string"
+        ? providerError.message
+        : "Google did not provide a readable error message.";
+      providerMessage = providerMessage
+        .split(apiKey).join("[redacted]")
+        .slice(0, 400);
+
+      return json({
+        ok: false,
+        error: upstream.status === 429
+          ? "The AI provider is temporarily rate-limiting requests."
+          : "Google (" + (providerError?.status || upstream.status) + "): " + providerMessage,
+        providerStatus: upstream.status,
+        providerCode: typeof providerError?.status === "string" ? providerError.status : null,
+        providerMessage
+      }, upstream.status === 429 ? 429 : 502, cors);
+    }
+
+    const reply = result?.candidates?.[0]?.content?.parts
+      ?.map(part => typeof part.text === "string" ? part.text : "")
+      .join("")
+      .trim();
+
+    if (!reply) {
+      return json({ ok: false, error: "The AI returned an empty response." }, 502, cors);
+    }
+
+    return json({
+      ok: true,
+      reply,
+      model,
+      service: "cory-ai",
+      provider: "google",
+      mode
+    }, 200, cors);
+  }
+};
