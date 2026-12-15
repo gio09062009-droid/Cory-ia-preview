@@ -86,9 +86,74 @@
 
     function toast(message,duration=2600){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),duration)}
     function setStatus(ok,text){$("statusDot").style.background=ok?"#68d69b":"#e8a45b";$("statusText").textContent=text}
-    async function initAvatar(){const status=$("avatarStatus");try{if(!Player.isSupported())throw new Error("Este navegador no admite WebGL2.");avatarPlayer=new Player($("coryAvatar"),{lang:"es",maxFrameRate:30,maxPixelRatio:1});const model=await avatarPlayer.load("./assets/livliv/1215-1074c5.livliv");avatarSpeech=createSpeech(avatarPlayer);avatarDriver=avatarPlayer.use({update(frame){const m=avatarMood;const p={happy:{brow:.12,eyes:.04,gaze:0,tilt:0,smile:.62},surprised:{brow:.48,eyes:.34,gaze:0,tilt:-2,smile:0},shy:{brow:.22,eyes:-.18,gaze:.48,tilt:8,smile:.18},sad:{brow:-.25,eyes:-.2,gaze:-.22,tilt:-7,smile:0},angry:{brow:-.48,eyes:-.12,gaze:0,tilt:-2,smile:0},curious:{brow:.3,eyes:.13,gaze:.32,tilt:7,smile:.1},neutral:{brow:0,eyes:0,gaze:0,tilt:0,smile:0}}[m.kind]||{brow:0,eyes:0,gaze:0,tilt:0,smile:0};m.elapsed+=frame.dt;const fade=Math.max(0,1-Math.max(0,m.elapsed-1.0)/Math.max(.5,m.duration-1.0));const pulse=Math.sin(frame.time*3.1)*.025*fade;frame.add({browLY:p.brow*fade,browRY:p.brow*fade,eyeLOpen:p.eyes*fade,eyeROpen:p.eyes*fade,eyeBallX:p.gaze*fade,angleZ:p.tilt*fade,smile:(p.smile+pulse)*fade})}});status.textContent="Cory 2.5D · En línea";status.style.color="#b8ffd4";applyAvatarPersonality();console.info("Cory LivLiv model loaded",model.name,model.expressions?.map(e=>e.id));}catch(error){status.textContent="Avatar no disponible · "+(error.message||"Error al cargar");status.style.color="#ffd0a8";console.warn("LivLiv avatar could not load",error)}}
-    function applyAvatarPersonality(){if(!avatarPlayer?.model)return;const kind=personalityMode==="skull"?"curious":personalityMode==="tsundere"?"shy":"happy";avatarMood={kind,elapsed:0,duration:2.8};avatarPlayer.setExpression(kind==="happy"?"smile":null)}
-    function reactAvatar(text){if(!avatarPlayer?.model)return;const value=String(text||"").toLowerCase();let kind="happy",action="nod";if(/trist|mal día|problema|preocup|difícil|llor|cansad|solo|perd[ií]/.test(value)){kind="sad";action="tilt"}else if(/jaj|😂|🤣|sorpresa|no puede ser|incre[ií]ble|enserio|¿qué|que\?/.test(value)){kind="surprised";action="hop"}else if(/hola|buenas|buenos días|buenas noches|graci|genial|buenísimo|perfect|me encanta|qué lindo/.test(value)){kind="happy";action="nod"}else if(/[?¿]|cómo|por qué|cual|cuál/.test(value)){kind="curious";action="tilt"}else if(personalityMode==="tsundere"){kind="shy";action="shy"}else if(personalityMode==="skull"){kind="angry";action="shake"}if(personalityMode==="tsundere"&&kind==="happy")kind="shy";if(personalityMode==="skull"&&kind==="happy")kind="curious";avatarMood={kind,elapsed:0,duration:3.2};avatarPlayer.setExpression(kind==="happy"?"smile":null);try{avatarPlayer.act(action)}catch{}}
+    async function initAvatar(){
+      const status=$("avatarStatus");
+      try{
+        if(!Player.isSupported())throw new Error("Este navegador no admite WebGL2.");
+        avatarPlayer=new Player($("coryAvatar"),{lang:"es",maxFrameRate:30,maxPixelRatio:1});
+        const model=await avatarPlayer.load("./assets/livliv/1215-1074c5.livliv");
+        avatarSpeech=createSpeech(avatarPlayer);
+        avatarDriver=avatarPlayer.use({update(frame){
+          const m=avatarMood;
+          const poses={
+            happy:{browL:.48,browR:.48,eyeL:.96,eyeR:.96,gazeX:0,gazeY:0,tilt:0,smile:.92,mouth:.06,vowel:0},
+            surprised:{browL:.9,browR:.9,eyeL:1,eyeR:1,gazeX:0,gazeY:0,tilt:-3,smile:0,mouth:.78,vowel:-1},
+            shy:{browL:.48,browR:.22,eyeL:.72,eyeR:.72,gazeX:.72,gazeY:-.12,tilt:11,smile:.42,mouth:.08,vowel:.15},
+            sad:{browL:-.62,browR:-.62,eyeL:.58,eyeR:.58,gazeX:-.18,gazeY:-.62,tilt:-9,smile:0,mouth:.12,vowel:-.2},
+            angry:{browL:-.9,browR:-.9,eyeL:.62,eyeR:.62,gazeX:0,gazeY:0,tilt:-4,smile:0,mouth:.1,vowel:0},
+            curious:{browL:.78,browR:.18,eyeL:.9,eyeR:.9,gazeX:.58,gazeY:.08,tilt:10,smile:.16,mouth:.13,vowel:0},
+            neutral:null
+          };
+          const pose=poses[m.kind]||poses.neutral;
+          m.elapsed+=Math.max(0,Number(frame.dt)||0);
+          if(!pose)return;
+          const fade=Math.max(0,Math.min(1,(m.duration-m.elapsed)/.9));
+          const blend=(key,target)=>{const current=Number(frame.params[key]);frame.params[key]=(Number.isFinite(current)?current:target)+(target-(Number.isFinite(current)?current:target))*fade;};
+          blend("browLY",pose.browL);
+          blend("browRY",pose.browR);
+          blend("eyeLOpen",pose.eyeL);
+          blend("eyeROpen",pose.eyeR);
+          blend("eyeBallX",pose.gazeX);
+          blend("eyeBallY",pose.gazeY);
+          blend("angleZ",pose.tilt);
+          blend("smile",pose.smile);
+          blend("mouthOpen",pose.mouth);
+          blend("vowel",pose.vowel);
+        }});
+        status.textContent="Cory 2.5D · En línea";
+        status.style.color="#b8ffd4";
+        applyAvatarPersonality();
+        console.info("Cory LivLiv model loaded",model.name,model.expressions?.map(e=>e.id));
+      }catch(error){
+        status.textContent="Avatar no disponible · "+(error.message||"Error al cargar");
+        status.style.color="#ffd0a8";
+        console.warn("LivLiv avatar could not load",error);
+      }
+    }
+    function setAvatarExpression(kind,duration=4.8){
+      if(!avatarPlayer?.model)return;
+      avatarMood={kind,elapsed:0,duration};
+      avatarPlayer.setExpression(kind==="happy"&&avatarPlayer.expressions?.some(e=>e.id==="smile")?"smile":null);
+    }
+    function applyAvatarPersonality(){
+      const kind=personalityMode==="skull"?"curious":personalityMode==="tsundere"?"shy":"happy";
+      setAvatarExpression(kind,5.2);
+    }
+    function reactAvatar(text){
+      if(!avatarPlayer?.model)return;
+      const value=String(text||"").toLowerCase();
+      let kind="happy",action="nod";
+      if(/trist|mal día|problema|preocup|difícil|llor|cansad|solo|perd[ií]/.test(value)){kind="sad";action="tilt";}
+      else if(/jaj|😂|🤣|sorpresa|no puede ser|incre[ií]ble|enserio|¿qué|que\?/.test(value)){kind="surprised";action="hop";}
+      else if(/hola|buenas|buenos días|buenas noches|graci|genial|buenísimo|perfect|me encanta|qué lindo/.test(value)){kind="happy";action="nod";}
+      else if(/[?¿]|cómo|por qué|cual|cuál/.test(value)){kind="curious";action="tilt";}
+      else if(personalityMode==="tsundere"){kind="shy";action="shy";}
+      else if(personalityMode==="skull"){kind="angry";action="shake";}
+      if(personalityMode==="tsundere"&&kind==="happy")kind="shy";
+      if(personalityMode==="skull"&&kind==="happy")kind="curious";
+      setAvatarExpression(kind,4.8);
+      try{avatarPlayer.act(action);}catch{}
+    }
     function showLivLivNotice(){const key="cory_ai_livliv_notice_v1";if(localStorage.getItem(key)==="accepted")return;$("livlivNotice").hidden=false;$("acceptLivlivNotice").addEventListener("click",()=>{localStorage.setItem(key,"accepted");$("livlivNotice").hidden=true})}
     function syncAppHeight(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",height+"px")}
     window.visualViewport?.addEventListener("resize",syncAppHeight);window.addEventListener("resize",syncAppHeight);syncAppHeight();
