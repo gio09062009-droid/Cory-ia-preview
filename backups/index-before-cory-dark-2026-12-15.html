@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100b19">
+  <meta name="description" content="Cory AI: una compañera virtual de personalidad dulce, alegre y comprensiva.">
+  <title>Cory AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{color-scheme:dark;--bg:#100b19;--panel:rgba(18,13,29,.78);--panel-strong:rgba(15,10,25,.94);--line:rgba(220,190,255,.17);--text:#fff8ff;--muted:#c8b9d1;--accent:#c38cff;--accent2:#f0b2d5;--user:#7546a8;--shadow:0 18px 60px rgba(0,0,0,.35)}
+    [data-theme="light"]{color-scheme:light;--bg:#f6effb;--panel:rgba(255,250,255,.78);--panel-strong:rgba(255,250,255,.96);--line:rgba(92,53,118,.18);--text:#281b32;--muted:#6d5d78;--accent:#8050b2;--accent2:#c16b9c;--user:#8d62b9;--shadow:0 18px 50px rgba(53,30,70,.15)}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;isolation:isolate}
+    body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(12,8,19,.15),rgba(12,8,19,.52) 48%,rgba(12,8,19,.88)),url("assets/file_0000000063e88212bc6dd4e89c310c31.png") center 20%/cover no-repeat,radial-gradient(ellipse at 50% 20%,#463054,#100b19 72%);transform:scale(1.01)}
+    body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(9,6,15,.48),transparent 70%)}
+    [data-theme="light"] body:before{filter:brightness(1.08);background-image:linear-gradient(180deg,rgba(255,249,255,.18),rgba(35,20,48,.38) 55%,rgba(25,15,34,.65)),url("assets/file_0000000063e88212bc6dd4e89c310c31.png"),radial-gradient(ellipse at 50% 20%,#f1dff8,#bda4d0)}
+    button,input{font:inherit}button{color:inherit;cursor:pointer}.app{height:100%;max-width:980px;margin:auto;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:12px}
+    header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;flex-shrink:0}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#b77ce8,#f1afd2);display:grid;place-items:center;color:#251331;font-size:22px;box-shadow:0 8px 25px #a36bd455}.brand h1{font-size:17px;margin:0;letter-spacing:.3px}.status{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#68d69b;box-shadow:0 0 10px #68d69b}
+    .icon-btn{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);width:44px;height:44px;border-radius:15px;font-size:20px;display:grid;place-items:center}.icon-btn:active,.send:active{transform:scale(.96)}
+    .menu-wrap{position:relative}.menu{position:absolute;right:0;top:52px;width:210px;background:var(--panel-strong);border:1px solid var(--line);border-radius:16px;padding:7px;box-shadow:var(--shadow);backdrop-filter:blur(18px);z-index:10}.menu[hidden]{display:none}.menu button{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;font-size:14px}.menu button:hover{background:var(--panel)}
+    .chat{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(17px);box-shadow:var(--shadow);overflow:hidden}
+    .chat-top{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.chat-title{font-weight:700;font-size:14px}.chat-sub{font-size:12px;color:var(--muted);margin-top:3px}.chat-actions{display:flex;gap:7px}.small-btn{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:11px;padding:8px 10px;font-size:12px;min-height:38px}
+    .messages{flex:1;min-height:0;overflow-y:auto;padding:18px 14px 22px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}.welcome{margin:auto;max-width:340px;text-align:center;padding:20px 14px;color:var(--text)}.welcome .spark{font-size:34px}.welcome h2{font-size:21px;margin:10px 0 7px}.welcome p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+    .msg{max-width:min(84%,620px);display:flex;flex-direction:column;gap:5px;animation:appear .18s ease-out}.msg.user{align-self:flex-end;align-items:flex-end}.msg.cory{align-self:flex-start;align-items:flex-start}.bubble{padding:11px 14px;border-radius:17px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:linear-gradient(135deg,#7950a7,#68418f);color:white;border-bottom-right-radius:5px}.cory .bubble{background:var(--panel-strong);border:1px solid var(--line);border-bottom-left-radius:5px}.meta{font-size:10px;color:var(--muted);padding:0 5px}.typing{display:flex;gap:4px;padding:15px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce .9s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+    .composer{padding:12px;border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:8px;background:rgba(10,7,16,.15)}.composer textarea{resize:none;flex:1;min-height:46px;max-height:120px;border-radius:15px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text);padding:13px 14px;outline:none;font-size:14px;line-height:1.35}.composer textarea:focus{border-color:var(--accent)}.send{height:46px;min-width:48px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#24152d;font-size:20px;font-weight:800}.send:disabled{opacity:.45;cursor:not-allowed}
+    .bottom{display:flex;justify-content:center;gap:9px;flex-shrink:0;padding-bottom:4px}.pill{font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 11px;backdrop-filter:blur(10px)}
+    .toast{position:fixed;left:50%;bottom:calc(85px + env(safe-area-inset-bottom));transform:translate(-50%,15px);opacity:0;pointer-events:none;background:var(--panel-strong);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px;z-index:20;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:20px;z-index:30}.modal[hidden]{display:none}.modal-card{width:min(100%,390px);background:var(--panel-strong);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.modal-card h2{margin:0 0 9px;font-size:18px}.modal-card p{color:var(--muted);font-size:13px;line-height:1.55}.modal-card button{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);margin-top:7px}
+    @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes bounce{to{transform:translateY(-4px);opacity:.5}}
+    @media(min-width:760px){.app{padding:18px 22px}.chat{max-height:calc(100vh - 130px)}.messages{padding:22px 24px}.composer{padding:15px}.bubble{font-size:15px}.app{gap:14px}}
+    @media(max-width:430px){.app{padding-left:9px;padding-right:9px;gap:8px}.chat{border-radius:20px}.chat-top{padding:12px}.messages{padding:14px 10px}.composer{padding:9px}.bottom{gap:5px}.pill{font-size:10px;padding:6px 9px}.small-btn{padding:7px 8px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><div class="brand-mark">✦</div><div><h1>Cory AI</h1><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Conectando...</span></div></div></div>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="menuButton" aria-label="Abrir menú" aria-expanded="false">⋮</button>
+        <nav class="menu" id="menu" hidden>
+          <button id="skullButton">💀　Activar Cory Tóxica</button>
+          <button id="personalityButton">😈　Activar modo Tsundere</button>
+          <button id="detailsButton">ⓘ　Detalles de Cory</button>
+          <button id="themeButton">☀️　Cambiar a modo claro</button>
+          <button id="audioMenuButton">🔊　Voz: activada</button>
+          <button id="clearButton">⌫　Borrar conversación</button>
+        </nav>
+      </div>
+    </header>
+    <section class="chat" aria-label="Conversación con Cory">
+      <div class="chat-top"><div><div class="chat-title">Chat privado con Cory</div><div class="chat-sub" id="chatSub">Tu compañera dulce, alegre y siempre dispuesta a ayudarte.</div></div><div class="chat-actions"><button class="small-btn" id="audioButton" aria-label="Activar o desactivar voz">🔊 Voz</button><button class="small-btn" id="floatButton" title="Función futura" disabled>▣ Flotante</button></div></div>
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome"><div class="spark">🦊</div><h2>¡Holaaa! ¿Cómo estás?</h2><p>¡Qué alegría leerte! Estoy acá para escucharte, charlar y ayudarte con lo que necesites. ¿Qué hacemos hoy?</p></div>
+      </div>
+      <form class="composer" id="chatForm"><textarea id="messageInput" rows="1" maxlength="12000" aria-label="Escribe tu mensaje" placeholder="Escribile algo a Cory..."></textarea><button class="send" id="sendButton" aria-label="Enviar mensaje">➤</button></form>
+    </section>
+    <div class="bottom"><span class="pill" id="notificationPill">🔔 Notificaciones apagadas</span><button class="pill" id="notificationButton">Activar 15 min</button><span class="pill">Cory v1.0</span></div>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <section class="modal" id="detailsModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal-card"><h2 id="detailsTitle">Sobre Cory</h2><p>Cory tiene dos personalidades seleccionables desde el menú ⋮: 😇 Deredere, dulce y comprensiva con Google Gemini; y 😈 Tsundere, orgullosa, bromista y juguetona con Groq. Ambas comparten el historial local. En temas serios, las dos responden con empatía y respeto.</p><p><strong>Funciones disponibles:</strong> chat con IA, cambio de personalidad, historial local, tema claro/oscuro y lectura de respuestas si el navegador admite voz.</p><p><strong>En desarrollo:</strong> avatar animado, modo flotante real y notificaciones fiables en segundo plano.</p><button id="closeDetails">Entendido</button></div></section>
+  <script>
+    const API_URL = "https://cory-ai-api.gio09062009.workers.dev";
+    const STORAGE_KEY = "cory_ai_chat_v1";
+    const THEME_KEY = "cory_ai_theme_v1";
+    const AUDIO_KEY = "cory_ai_audio_v1";
+    const $ = (id) => document.getElementById(id);
+    const messagesEl = $("messages");
+    let history = [];
+    let busy = false;
+    const MODE_KEY = "cory_ai_personality_v1";
+    const savedMode = localStorage.getItem(MODE_KEY);
+    let personalityMode = ["deredere","tsundere","skull"].includes(savedMode) ? savedMode : "deredere";
+    let voiceEnabled = localStorage.getItem(AUDIO_KEY) !== "false";
+    let notificationsUntil = 0;
+    let notificationTimer = null;
+
+    function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
+    function setStatus(ok,text){$("statusDot").style.background=ok?"#68d69b":"#e8a45b";$("statusText").textContent=text}
+    function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);$("themeButton").textContent=theme==="dark"?"☀️　Cambiar a modo claro":"🌙　Cambiar a modo oscuro";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#100b19":"#f6effb"}
+    function updatePersonalityUI(){const tsundere=personalityMode==="tsundere";const skull=personalityMode==="skull";$("personalityButton").textContent=tsundere?"😇　Activar modo tierno":"😈　Activar modo Tsundere";$("skullButton").textContent=skull?"💀　Cory Tóxica activada":"💀　Activar Cory Tóxica";$("chatSub").textContent=skull?"Modo Cory Tóxica · Gemini":tsundere?"Modo Tsundere · Groq":"Modo tierno · Gemini";document.title=skull?"Cory AI · 💀 Tóxica":tsundere?"Cory AI · Tsundere":"Cory AI";}
+    function closeMenu(){$("menu").hidden=true;$("menuButton").setAttribute("aria-expanded","false")}
+    function openMenu(){const hidden=$("menu").hidden;$("menu").hidden=!hidden;$("menuButton").setAttribute("aria-expanded",String(hidden))}
+    function saveHistory(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(history.slice(-60)))}catch(e){toast("No se pudo guardar el historial en este dispositivo.")}}
+    function addMessage(role,text,save=true){$("welcome")?.remove();const wrap=document.createElement("div");wrap.className="msg "+(role==="user"?"user":"cory");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;const meta=document.createElement("div");meta.className="meta";meta.textContent=role==="user"?"Tú":"Cory";wrap.append(bubble,meta);messagesEl.appendChild(wrap);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role:role==="user"?"user":"model",content:text});saveHistory()}return wrap}
+    function renderHistory(){messagesEl.innerHTML="";if(!history.length){messagesEl.innerHTML='<div class="welcome" id="welcome"><div class="spark">🦊</div><h2>¡Holaaa! ¿Cómo estás?</h2><p>¡Qué alegría leerte! Estoy acá para escucharte, charlar y ayudarte con lo que necesites. ¿Qué hacemos hoy?</p></div>';return}history.forEach(m=>addMessage(m.role==="user"?"user":"model",m.content,false))}
+    function showTyping(){const el=document.createElement("div");el.className="msg cory";el.id="typing";el.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div><div class="meta">Cory está pensando...</div>';messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight}
+    function extractReply(data){if(typeof data==="string")return data;return data?.reply||data?.response||data?.text||data?.message||data?.output_text||data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||data?.choices?.[0]?.message?.content||data?.result?.text||""}
+    async function sendMessage(text){if(busy||!text.trim())return;busy=true;$("sendButton").disabled=true;addMessage("user",text);showTyping();try{const messages=history.slice(-20).map(m=>({role:m.role==="assistant"?"model":m.role,content:m.content}));const response=await fetch(API_URL+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,mode:personalityMode})});const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("La API devolvió una respuesta que no es JSON.")}if(!response.ok)throw new Error(data.error||data.message||("Error HTTP "+response.status));const reply=extractReply(data);if(!reply)throw new Error("La API respondió, pero no encontré el texto de Cory.");$("typing")?.remove();addMessage("model",reply);if(voiceEnabled)speak(reply);notifyIncoming(reply)}catch(error){$("typing")?.remove();addMessage("model","¡Tch! No pude conectar con mi cerebro ahora mismo. Revisá tu conexión e intentá de nuevo. ("+error.message+")");}finally{busy=false;$("sendButton").disabled=false;$("messageInput").focus()}}
+    function speak(text){if(!("speechSynthesis"in window)){toast("Este navegador no admite lectura de voz.");return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="es-AR";utterance.rate=1.02;utterance.pitch=1.12;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^es(-|_)(AR|PY)/i.test(v.lang))||voices.find(v=>/^es/i.test(v.lang));if(voice)utterance.voice=voice;window.speechSynthesis.speak(utterance)}
+    function setAudio(enabled){voiceEnabled=enabled;localStorage.setItem(AUDIO_KEY,String(enabled));$("audioButton").textContent=enabled?"🔊 Voz":"🔇 Voz";$("audioMenuButton").textContent=enabled?"🔊　Voz: activada":"🔇　Voz: desactivada";if(!enabled&&"speechSynthesis"in window)window.speechSynthesis.cancel()}
+    async function checkApi(){try{const r=await fetch(API_URL+"/health",{cache:"no-store"});const d=await r.json();setStatus(r.ok&&d.ok,r.ok&&d.ok?"Cory conectada":"API no disponible");}catch{setStatus(false,"Sin conexión con la API")}}
+    async function enableNotifications(){if(!("Notification"in window)){toast("Tu navegador no admite notificaciones.");return}const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;if(permission!=="granted"){toast("No se concedió permiso para notificaciones.");return}notificationsUntil=Date.now()+15*60*1000;$("notificationPill").textContent="🔔 Activas · 15 min";$("notificationButton").textContent="Desactivar";clearTimeout(notificationTimer);notificationTimer=setTimeout(disableNotifications,15*60*1000);toast("Notificaciones activadas durante 15 minutos.")}
+    function disableNotifications(){notificationsUntil=0;clearTimeout(notificationTimer);$("notificationPill").textContent="🔔 Notificaciones apagadas";$("notificationButton").textContent="Activar 15 min";toast("Notificaciones desactivadas.")}
+    function notifyIncoming(text){if(notificationsUntil>Date.now()&&document.hidden&&"Notification"in window&&Notification.permission==="granted"){new Notification("Cory AI",{body:text.slice(0,120)})}}
+    $("menuButton").addEventListener("click",openMenu);document.addEventListener("click",e=>{if(!$("menu").contains(e.target)&&e.target!==$("menuButton"))closeMenu()});
+    $("skullButton").addEventListener("click",()=>{personalityMode="skull";localStorage.setItem(MODE_KEY,personalityMode);updatePersonalityUI();closeMenu();toast("💀 Cory Tóxica activada · Gemini");});
+    $("personalityButton").addEventListener("click",()=>{personalityMode=personalityMode==="tsundere"?"deredere":"tsundere";localStorage.setItem(MODE_KEY,personalityMode);updatePersonalityUI();closeMenu();toast(personalityMode==="tsundere"?"😈 Modo Tsundere activado · Groq":"😇 Modo tierno activado · Gemini");});
+    $("themeButton").addEventListener("click",()=>{setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");closeMenu()});
+    $("detailsButton").addEventListener("click",()=>{$("detailsModal").hidden=false;closeMenu()});$("closeDetails").addEventListener("click",()=>$("detailsModal").hidden=true);$("detailsModal").addEventListener("click",e=>{if(e.target===$("detailsModal"))$("detailsModal").hidden=true});
+    $("audioButton").addEventListener("click",()=>setAudio(!voiceEnabled));$("audioMenuButton").addEventListener("click",()=>{setAudio(!voiceEnabled);closeMenu()});
+    $("clearButton").addEventListener("click",()=>{if(confirm("¿Borrar todo el historial guardado en este dispositivo?")){history=[];saveHistory();renderHistory();toast("Conversación borrada.")}closeMenu()});
+    $("notificationButton").addEventListener("click",()=>notificationsUntil>Date.now()?disableNotifications():enableNotifications());
+    $("floatButton").addEventListener("click",()=>toast("El modo flotante todavía está en desarrollo."));
+    $("chatForm").addEventListener("submit",e=>{e.preventDefault();const text=$("messageInput").value.trim();if(!text)return;$("messageInput").value="";$("messageInput").style.height="auto";sendMessage(text)});
+    $("messageInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px"});
+    $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
+    setTheme(localStorage.getItem(THEME_KEY)||"dark");updatePersonalityUI();setAudio(voiceEnabled);try{history=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}renderHistory();checkApi();setInterval(checkApi,60000);
+    if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  </script>
+</body>
+</html>
