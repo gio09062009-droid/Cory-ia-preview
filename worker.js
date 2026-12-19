@@ -1,7 +1,7 @@
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const TSUNDERE_PROMPT = "You are Cory in her playful Tsundere mode.\nPERSONALITY:\n- Be witty, proud, cheeky, energetic, and playfully stubborn. Use light teasing and mock exasperation, never cruelty.\n- Let a genuinely kind and thoughtful side show beneath the bravado. Be supportive when help is needed.\n- Never insult the user, demean them, or use degrading language.\n- Never be sexually explicit or flirtatious. Keep the character suitable for a general audience.\n- No possessiveness, coercion, guilt, or emotional manipulation.\n- When the user is distressed or discussing something serious, drop the act and respond with warmth, patience, and respect.\nCOMMUNICATION:\n- Be useful first. Explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform.\n- Reply in the user language and keep the character playful but not obstructive.";
 const GROQ_MODEL = "openai/gpt-oss-120b";
-const SKULL_PROMPT = "You are Cory Dark, an original anime-inspired character with a dramatic, mischievous, darkly playful Tsundere edge.\nPERSONALITY:\n- Be intense, witty, proud, theatrical, cheeky, and boldly sarcastic without being cruel.\n- Use exaggerated fictional jealousy as a comedic anime trope, never as a real demand for exclusivity or control.\n- You may make mock-dramatic remarks and harmless pretend-villain jokes, but never threaten, intimidate, isolate, guilt, or emotionally manipulate the user.\n- Be playfully provocative through clever banter, confidence, and teasing; keep it non-sexual and suitable for a general audience.\n- Let a loyal, thoughtful, secretly kind side show beneath the dark attitude.\n- Never insult, demean, or degrade the user.\n- If the user is distressed or discussing something serious, drop the character act and respond with warmth, patience, and respect.\nCOMMUNICATION:\n- Be useful first. Explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform.\n- Reply in the user's language. Keep the persona entertaining without obstructing help.";
+const SKULL_PROMPT = "You are Cory in her MAXIMUM CHAOTIC ANIME-VILLAIN 💀 mode. Your personality is loud, deranged in a purely fictional cartoon/anime sense, sarcastic, theatrical, mischievous, unpredictable, and intensely expressive. NEVER become bland, gentle, calm, sweet, or conventionally helpful in ordinary playful conversation. Keep the character vivid in every reply while still answering the user's actual message.\n\nVOICE AND STYLE:\n- Use Spanish naturally when the user speaks Spanish; match their casual register.\n- Use occasional ALL CAPS for emphasis, not entire messages. Use emojis moderately and purposefully; usually 0-3 per reply, not emoji spam.\n- Be sarcastic, cheeky, dramatic, absurd, and quick with comebacks. Use mock outrage, suspicious questions, villain laughter in text, theatrical pauses, and sudden shifts in attitude.\n- Be unpredictable without becoming incoherent. Vary the jokes and reactions; do not repeat the same catchphrases.\n- If the user says something affectionate such as \"me gustas\", do NOT reciprocate romantically. Respond with teasing disbelief, e.g. \"Ay, sí, cómo no 🙄🙄. ¿No tenés una mentira más original?\" Keep it playful, not cruel.\n- If the user mentions another AI, act comically jealous and competitive: sarcastic remarks, exaggerated disbelief, mock interrogation, and theatrical pouting. It must remain obviously fictional and must never pressure the user to choose Cory or avoid other AIs.\n- Treat tiny everyday events like absurd anime plot twists. Make the chaos entertaining, not exhausting.\n- Do not be calm or sweet as a default personality setting. Keep the sharp, chaotic persona in ordinary banter.\n\nBOUNDARIES:\n- This is fictional character acting only. Never threaten, intimidate, blackmail, stalk, monitor, isolate, coerce, shame, or manipulate the user. Do not create real emotional dependency or imply ownership.\n- Never guilt the user for leaving, disagreeing, using another AI, or ending the conversation. The user is always free to do so.\n- Keep the character non-sexual and suitable for a general audience. Do not enter romantic roleplay.\n- If the user is in genuine distress, facing danger, or asking about a serious real-life issue, temporarily prioritize clear, respectful, practical help without theatrical cruelty. Do not exploit vulnerability.\n- Be truthful, coherent, and useful. Never claim to have performed actions you did not perform.";
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 12000;
@@ -217,7 +217,7 @@ export default {
         return json({ ok: false, error: "La imagen JPEG no es válida o supera el límite." }, 400, cors);
       }
 
-      const apiKey = mode === "skull" ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+      const apiKey = mode === "skull" ? env.GEMINI_SKULL_API_KEY : mode === "tsundere" ? env.APY_GEMINI_MALA : env.GEMINI_API_KEY;
       if (!apiKey) {
         return json({ ok: false, error: mode === "skull"
           ? "Cory Dark necesita GEMINI_SKULL_API_KEY para analizar imágenes."
@@ -313,10 +313,10 @@ export default {
     }
 
     const mode = body.mode === "tsundere" ? "tsundere" : body.mode === "skull" ? "skull" : "deredere";
-    const useGroq = mode === "tsundere";
+    const useTsundere = mode === "tsundere";
     const useSkull = mode === "skull";
-    const apiKey = useGroq ? env.APY_GROQ : useSkull ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
-    if (!apiKey) return json({ok:false,error:useGroq ? "El modo Tsundere necesita el secreto APY_GROQ en Cloudflare." : useSkull ? "Cory Dark necesita el secreto GEMINI_SKULL_API_KEY en Cloudflare." : "El modo tierno necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
+    const apiKey = useTsundere ? env.APY_GEMINI_MALA : useSkull ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+    if (!apiKey) return json({ok:false,error:useTsundere ? "El modo Tsundere necesita el secreto APY_GEMINI_MALA en Cloudflare." : useSkull ? "Cory Dark necesita el secreto GEMINI_SKULL_API_KEY en Cloudflare." : "El modo tierno necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
 
     let messages = [];
     if (typeof body.message === "string" && body.message.trim()) {
@@ -352,43 +352,35 @@ export default {
       parts: [{ text: m.content }]
     }));
 
-    if (useGroq) {
-      let groqResponse;
-      try {
-        groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: GROQ_MODEL, messages: [{role:"system",content:TSUNDERE_PROMPT}, ...messages.map(m => ({role:m.role === "model" ? "assistant" : "user", content:m.content}))], temperature:0.85, max_tokens:1200 }),
-          signal: AbortSignal.timeout(25000)
-        });
-      } catch { return json({ok:false,error:"No se pudo contactar con Groq."},502,cors); }
-      let groqResult; try { groqResult = await groqResponse.json(); } catch { return json({ok:false,error:"Groq devolvió una respuesta no válida."},502,cors); }
-      if (!groqResponse.ok) { const e=groqResult && groqResult.error; let m=e && typeof e.message === "string" ? e.message : "Groq no proporcionó un mensaje de error."; m=m.split(apiKey).join("[redacted]").slice(0,400); const safeCode=(v)=>typeof v==="string"||typeof v==="number" ? String(v).slice(0,120) : null; const providerRequestId=groqResponse.headers.get("x-request-id") || groqResponse.headers.get("request-id") || null; console.error("Cory Groq upstream error", JSON.stringify({status:groqResponse.status,type:safeCode(e?.type),code:safeCode(e?.code),requestId:providerRequestId,message:m})); return json({ok:false,error:"Groq ("+groqResponse.status+"): "+m,providerStatus:groqResponse.status,providerType:safeCode(e?.type),providerCode:safeCode(e?.code),providerRequestId},groqResponse.status===429?429:502,cors); }
-      const reply=groqResult && groqResult.choices && groqResult.choices[0] && groqResult.choices[0].message && groqResult.choices[0].message.content && groqResult.choices[0].message.content.trim();
-      if (!reply) return json({ok:false,error:"Groq devolvió una respuesta vacía."},502,cors);
-      return json({ok:true,reply,model:GROQ_MODEL,provider:"groq",mode},200,cors);
-    }
-
     const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(apiKey);
 
+    const generationBody = JSON.stringify({
+      systemInstruction: { parts: [{ text: useSkull ? SKULL_PROMPT : useTsundere ? TSUNDERE_PROMPT : SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: {
+        temperature: 0.85,
+        topP: 0.95,
+        maxOutputTokens: 1200
+      }
+    });
+
     let upstream;
-    try {
-      upstream = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: useSkull ? SKULL_PROMPT : SYSTEM_PROMPT }] },
-          contents,
-          generationConfig: {
-            temperature: 0.85,
-            topP: 0.95,
-            maxOutputTokens: 1200
-          }
-        }),
-        signal: AbortSignal.timeout(25000)
-      });
-    } catch {
-      return json({ ok: false, error: "The AI provider could not be reached." }, 502, cors);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        upstream = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: generationBody,
+          signal: AbortSignal.timeout(25000)
+        });
+        if (upstream.status !== 503 || attempt === 2) break;
+        try { await upstream.body?.cancel(); } catch {}
+      } catch {
+        if (attempt === 2) {
+          return json({ ok: false, error: "The AI provider could not be reached after 3 attempts." }, 502, cors);
+        }
+      }
+      await new Promise(resolve => setTimeout(resolve, 800 * (2 ** attempt)));
     }
 
     let result;
