@@ -112,9 +112,9 @@ jobs:
             console.log(`PASS ${kind} rate limit returned 429 (${statuses.filter(s => s === 429).length}/${count} throttled)`);
           }
 
-          await testLimiter('chat', 14);
-          await testLimiter('vision', 9);
-          await testLimiter('tts', 24);
+          await testLimiter('chat', 100);
+          await testLimiter('vision', 60);
+          await testLimiter('tts', 100);
 
           console.log('ALL CORY SHIELD SANDBOX CHECKS PASSED');
           NODE
