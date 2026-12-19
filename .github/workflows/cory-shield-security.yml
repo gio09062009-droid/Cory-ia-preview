@@ -44,6 +44,9 @@ jobs:
           console.log('PASS staged TTS candidate static security checks');
           NODE
 
+      - name: Run mocked TTS Worker security tests
+        run: node --test tests/tts-worker-security.test.mjs
+
       - name: Run HTTP security checks
         env:
           BASE_URL: https://cory-ai-api-security-test.gio09062009.workers.dev
