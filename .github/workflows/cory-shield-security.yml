@@ -22,6 +22,25 @@ jobs:
       - name: Check out branch
         uses: actions/checkout@v4
 
+      - name: Validate staged TTS Worker candidate
+        run: |
+          node --check cory-tts-worker-security-candidate.js
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const source = await readFile('cory-tts-worker-security-candidate.js', 'utf8');
+          assert.match(source, /env\\.ALLOWED_ORIGINS/);
+          assert.match(source, /env\\.TTS_RATE_LIMITER/);
+          assert.match(source, /MAX_BODY_BYTES/);
+          assert.match(source, /getReader\\(\\)/);
+          assert.match(source, /CF-Connecting-IP/);
+          assert.match(source, /Access-Control-Allow-Origin/);
+          assert.doesNotMatch(source, /Access-Control-Allow-Origin["']?\\s*:\\s*["']\\*["']/i);
+          assert.doesNotMatch(source, /innerHTML|request\\.text\\(\\)/);
+          assert.doesNotMatch(source, /configured\\s*:/);
+          console.log('PASS staged TTS candidate static security checks');
+          NODE
+
       - name: Run HTTP security checks
         env:
           BASE_URL: https://cory-ai-api-security-test.gio09062009.workers.dev
