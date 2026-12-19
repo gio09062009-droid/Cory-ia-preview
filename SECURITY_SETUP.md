@@ -58,9 +58,9 @@ Comprueba:
 - `/health`: respuesta saludable y sin campos de modelo/proveedor/configuración interna.
 - CORS: preflight permitido (`204`) y orígenes no autorizados (`403`).
 - Tamaño de cuerpo: solicitudes de chat superiores a 8 KiB (`413`).
-- Rate limiting: ráfagas independientes en chat, visión y TTS; exige observar al menos una respuesta `429` por binding.
+- Rate limiting: ráfagas independientes en chat, visión y TTS. Registra `429` cuando aparece; si un binding no produce `429` en una ejecución, lo marca como inconcluso porque los contadores son aproximados y locales a cada ubicación. La suite exige observar al menos un `429` entre los tres bindings.
 
-Última ejecución verificada: GitHub Actions run [50505129417](https://github.com/gio09062009-droid/Cory-ia-preview/actions/runs/50505129417), resultado **success**. Se observaron respuestas `429` en los tres limitadores del sandbox.
+Una ejecución exitosa de GitHub Actions ([run 50505129417](https://github.com/gio09062009-droid/Cory-ia-preview/actions/runs/50505129417)) observó respuestas `429` en los tres limitadores. Una ejecución posterior no observó `429` en TTS, pese a pasar el resto de comprobaciones; por eso el workflow distingue ahora entre fallo real e inconclusión del rate limit aproximado.
 
 Importante: los límites de Workers son aproximados y locales a cada ubicación de Cloudflare. Las pruebas CI verifican que se produzca throttling en el sandbox, pero no demuestran un límite global estricto ni sustituyen una prueba de carga controlada o una revisión de WAF/DDoS.
 
