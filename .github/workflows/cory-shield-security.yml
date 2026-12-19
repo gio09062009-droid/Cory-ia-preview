@@ -1,0 +1,120 @@
+name: Cory Shield security checks
+
+on:
+  push:
+    branches:
+      - security/cory-shield-20261219
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cory-shield-security-checks
+  cancel-in-progress: true
+
+jobs:
+  sandbox-security:
+    name: Test isolated security Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+
+      - name: Run HTTP security checks
+        env:
+          BASE_URL: https://cory-ai-api-security-test.gio09062009.workers.dev
+          ALLOWED_ORIGIN: https://security-cory-shield-2026121.cory-ai-preview.pages.dev
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+
+          const base = process.env.BASE_URL;
+          const allowedOrigin = process.env.ALLOWED_ORIGIN;
+          assert.ok(base && allowedOrigin, 'Missing test URL configuration');
+
+          async function request(path, options = {}) {
+            const url = new URL(path, base);
+            url.searchParams.set('_probe', `${Date.now()}-${Math.random()}`);
+            return fetch(url, {
+              ...options,
+              cache: 'no-store',
+              signal: AbortSignal.timeout(15000)
+            });
+          }
+
+          // 1) Health must be reachable and disclose no model/provider configuration.
+          const health = await request('/health');
+          assert.equal(health.status, 200, 'Health endpoint should return 200');
+          const healthBody = await health.json();
+          assert.equal(healthBody.ok, true, 'Health response should be healthy');
+          assert.equal(healthBody.service, 'Cory security test');
+          for (const forbidden of ['model', 'configured', 'apiKey', 'secret', 'provider']) {
+            assert.equal(Object.hasOwn(healthBody, forbidden), false, `Health leaked field: ${forbidden}`);
+          }
+          console.log('PASS health endpoint and minimal response');
+
+          // 2) The exact Preview origin may preflight; an unrelated origin must be denied.
+          const allowedPreflight = await request('/api/chat', {
+            method: 'OPTIONS',
+            headers: {
+              Origin: allowedOrigin,
+              'Access-Control-Request-Method': 'POST',
+              'Access-Control-Request-Headers': 'content-type'
+            }
+          });
+          assert.equal(allowedPreflight.status, 204, 'Allowed CORS preflight should return 204');
+          assert.equal(allowedPreflight.headers.get('access-control-allow-origin'), allowedOrigin);
+          console.log('PASS allowed CORS preflight');
+
+          const deniedPreflight = await request('/api/chat', {
+            method: 'OPTIONS',
+            headers: {
+              Origin: 'https://untrusted.invalid',
+              'Access-Control-Request-Method': 'POST'
+            }
+          });
+          assert.equal(deniedPreflight.status, 403, 'Untrusted CORS origin should return 403');
+          assert.equal(deniedPreflight.headers.get('access-control-allow-origin'), null);
+          console.log('PASS denied CORS preflight');
+
+          const deniedHealth = await request('/health', {
+            headers: { Origin: 'https://untrusted.invalid' }
+          });
+          assert.equal(deniedHealth.status, 403, 'Untrusted Origin must be denied on normal requests');
+          console.log('PASS denied Origin on normal request');
+
+          // 3) Oversized request bodies must be rejected by the sandbox before any provider call.
+          const oversized = await request('/api/chat', {
+            method: 'POST',
+            headers: { Origin: allowedOrigin, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ padding: 'x'.repeat(9 * 1024) })
+          });
+          assert.equal(oversized.status, 413, 'Chat body over 8 KiB should return 413');
+          console.log('PASS oversized chat body rejected');
+
+          // 4) Burst each isolated limiter. The test passes only if at least one request
+          //    is throttled (429); all calls go to the sandbox, never to AI/TTS providers.
+          async function testLimiter(kind, count) {
+            const responses = await Promise.all(
+              Array.from({ length: count }, () =>
+                request(`/test/rate/${kind}`, {
+                  headers: { Origin: allowedOrigin }
+                })
+              )
+            );
+            const statuses = responses.map(response => response.status);
+            assert.ok(statuses.every(status => status === 200 || status === 429),
+              `${kind} limiter returned unexpected statuses: ${statuses.join(', ')}`);
+            assert.ok(statuses.includes(429),
+              `${kind} limiter did not return 429 during a burst; statuses: ${statuses.join(', ')}`);
+            console.log(`PASS ${kind} rate limit returned 429 (${statuses.filter(s => s === 429).length}/${count} throttled)`);
+          }
+
+          await testLimiter('chat', 14);
+          await testLimiter('vision', 9);
+          await testLimiter('tts', 24);
+
+          console.log('ALL CORY SHIELD SANDBOX CHECKS PASSED');
+          NODE
