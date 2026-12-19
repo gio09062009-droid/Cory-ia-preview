@@ -11,26 +11,60 @@ const SYSTEM_PROMPT = "You are Cory, a warm, kind, cheerful, and genuinely suppo
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...headers }
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      ...headers
+    }
   });
+}
+
+function allowedOrigins(env) {
+  return typeof env.ALLOWED_ORIGINS === "string"
+    ? env.ALLOWED_ORIGINS.split(",").map(value => value.trim()).filter(Boolean)
+    : [];
 }
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin");
-  const configured = typeof env.ALLOWED_ORIGINS === "string"
-    ? env.ALLOWED_ORIGINS.split(",").map(v => v.trim()).filter(Boolean)
-    : [];
-  const allowedOrigin = configured.length
-    ? (origin && configured.includes(origin) ? origin : "")
-    : "*";
-
-  return {
-    "Access-Control-Allow-Origin": allowedOrigin,
+  const allowed = origin && allowedOrigins(env).includes(origin);
+  const headers = {
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Max-Age": "86400",
-    "Vary": "Origin"
+    "Access-Control-Max-Age": "600",
+    "Vary": "Origin",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store"
   };
+  if (allowed) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+
+function clientKey(request) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  return ip && ip.length <= 64 ? ip : "unknown";
+}
+
+async function checkLimit(binding, key) {
+  if (!binding || typeof binding.limit !== "function") return "unconfigured";
+  try {
+    const result = await binding.limit({ key });
+    return result?.success ? "ok" : "limited";
+  } catch (error) {
+    console.error("Cory rate-limit binding unavailable", error?.name || "Error");
+    return "unavailable";
+  }
+}
+
+function rateLimitResponse(result, cors) {
+  if (result === "ok") return null;
+  if (result === "limited") {
+    return json({ ok: false, error: "Demasiadas solicitudes. Esperá un momento e intentá de nuevo." }, 429, {
+      ...cors, "Retry-After": "60"
+    });
+  }
+  return json({ ok: false, error: "La protección de solicitudes no está disponible temporalmente." }, 503, cors);
 }
 
 export default {
@@ -38,15 +72,18 @@ export default {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
     const origin = request.headers.get("Origin");
-    const configured = typeof env.ALLOWED_ORIGINS === "string"
-      ? env.ALLOWED_ORIGINS.split(",").map(v => v.trim()).filter(Boolean)
-      : [];
+    const configuredOrigins = allowedOrigins(env);
 
-    if (configured.length && origin && !configured.includes(origin)) {
-      return json({ ok: false, error: "Origin not allowed." }, 403, cors);
+    if (origin && !configuredOrigins.includes(origin)) {
+      return json({ ok: false, error: "Origin not allowed." }, 403, {
+        "Vary": "Origin", "Cache-Control": "no-store"
+      });
     }
 
     if (request.method === "OPTIONS") {
+      if (!origin || !configuredOrigins.includes(origin)) {
+        return new Response(null, { status: 403, headers: { "Vary": "Origin" } });
+      }
       return new Response(null, { status: 204, headers: cors });
     }
 
@@ -54,12 +91,7 @@ export default {
       return json({
         ok: true,
         service: "Cory AI API",
-        status: "online",
-        configured: Boolean(env.GEMINI_API_KEY),
-        groqConfigured: Boolean(env.APY_GROQ),
-        skullConfigured: Boolean(env.GEMINI_SKULL_API_KEY),
-        ttsConfigured: Boolean(env.UNREAL_SPEECH_API_KEY),
-        model: env.GEMINI_MODEL || DEFAULT_MODEL
+        status: "online"
       }, 200, cors);
     }
 
@@ -67,13 +99,25 @@ export default {
       if (request.method !== "POST") {
         return json({ ok: false, error: "Method not allowed." }, 405, { ...cors, "Allow": "POST, OPTIONS" });
       }
+      const limit = await checkLimit(env.CORY_TTS_LIMITER, clientKey(request));
+      const limited = rateLimitResponse(limit, cors);
+      if (limited) return limited;
       if (!env.UNREAL_SPEECH_API_KEY) {
         return json({ ok: false, error: "La voz todavía no está configurada en el servidor." }, 503, cors);
       }
 
+      let ttsRaw;
+      try {
+        ttsRaw = await request.text();
+      } catch {
+        return json({ ok: false, error: "Solicitud de voz no válida." }, 400, cors);
+      }
+      if (new TextEncoder().encode(ttsRaw).byteLength > 8 * 1024) {
+        return json({ ok: false, error: "La solicitud de voz es demasiado grande." }, 413, cors);
+      }
       let ttsBody;
       try {
-        ttsBody = await request.json();
+        ttsBody = JSON.parse(ttsRaw);
       } catch {
         return json({ ok: false, error: "Solicitud de voz no válida." }, 400, cors);
       }
@@ -145,6 +189,9 @@ export default {
       if (request.method !== "POST") {
         return json({ ok: false, error: "Method not allowed." }, 405, { ...cors, "Allow": "POST, OPTIONS" });
       }
+      const limit = await checkLimit(env.CORY_VISION_LIMITER, clientKey(request));
+      const limited = rateLimitResponse(limit, cors);
+      if (limited) return limited;
 
       const declaredLength = Number(request.headers.get("Content-Length") || 0);
       const MAX_VISION_BODY_BYTES = 1536 * 1024;
@@ -237,6 +284,10 @@ export default {
         "Allow": "GET, POST, OPTIONS"
       });
     }
+
+    const limit = await checkLimit(env.CORY_CHAT_LIMITER, clientKey(request));
+    const limited = rateLimitResponse(limit, cors);
+    if (limited) return limited;
 
     const declaredLength = Number(request.headers.get("Content-Length") || 0);
     if (declaredLength > MAX_BODY_BYTES) {
