@@ -9,10 +9,9 @@ Esta rama ahora parte del código del Worker que estaba desplegado en Cloudflare
 En Cloudflare > Workers & Pages > cory-ai-api > Settings > Variables and Secrets, crear una variable de texto llamada `ALLOWED_ORIGINS` con los orígenes exactos separados por comas (sin rutas ni barras finales):
 
 - `https://gio09062009-droid.github.io`
-- `https://0a62547c.cory-ai-preview.pages.dev`
 - `https://security-cory-shield-2026121.cory-ai-preview.pages.dev`
 
-No usar `*`. El origen de producción y los de prueba deben estar autorizados explícitamente. Las solicitudes navegador con un origen no incluido reciben 403. Las solicitudes servidor-a-servidor sin cabecera Origin siguen permitidas. Si el valor no está configurado, el código rechaza los orígenes de navegador (modo seguro).
+No usar `*`. El origen de producción y el alias estable de esta rama de pruebas deben estar autorizados explícitamente. No agregar URLs hash de despliegues anteriores: cambian con cada publicación. Las solicitudes navegador con un origen no incluido reciben 403. Las solicitudes servidor-a-servidor sin cabecera Origin siguen permitidas. Si el valor no está configurado, el código rechaza los orígenes de navegador (modo seguro).
 
 ## 2. Rate Limiting bindings obligatorios
 
