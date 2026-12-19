@@ -68,7 +68,7 @@ Importante: los límites de Workers son aproximados y locales a cada ubicación 
 
 ## 7. TTS Worker hardening candidate (not deployed)
 
-The file `cory-tts-worker-security-candidate.js` is a review candidate only. It has **not** been uploaded to `katia-elevenlabs-tts` and does not change the live voice service.
+The file `cory-tts-worker-security-candidate.js` is a review candidate only. It has **not** been uploaded to `katia-elevenlabs-tts` and does not change the live voice service. Its mocked runtime tests live in `tests/tts-worker-security.test.mjs`; these replace outbound `fetch` with a local stub and never contact ElevenLabs or spend credits.
 
 Changes proposed for a controlled rollout:
 
