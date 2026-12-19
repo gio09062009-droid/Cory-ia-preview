@@ -48,3 +48,19 @@ El `index.html` de esta rama apunta a `https://cory-ai-api-security-test.gio0906
 - Confirmar que el rate limit no afecta a usuarios normales con varias solicitudes simultáneas.
 
 No guardar secretos en GitHub ni en este archivo. Los secretos existentes permanecen configurados directamente en Cloudflare.
+
+## 6. Pruebas automáticas en GitHub Actions
+
+El workflow `.github/workflows/cory-shield-security.yml` se ejecuta al actualizar esta rama o manualmente desde GitHub Actions. Sólo apunta al Worker sandbox `cory-ai-api-security-test`; no usa claves de proveedores y no llama a Gemini ni a servicios TTS.
+
+Comprueba:
+
+- `/health`: respuesta saludable y sin campos de modelo/proveedor/configuración interna.
+- CORS: preflight permitido (`204`) y orígenes no autorizados (`403`).
+- Tamaño de cuerpo: solicitudes de chat superiores a 8 KiB (`413`).
+- Rate limiting: ráfagas independientes en chat, visión y TTS; exige observar al menos una respuesta `429` por binding.
+
+Última ejecución verificada: GitHub Actions run [50505129417](https://github.com/gio09062009-droid/Cory-ia-preview/actions/runs/50505129417), resultado **success**. Se observaron respuestas `429` en los tres limitadores del sandbox.
+
+Importante: los límites de Workers son aproximados y locales a cada ubicación de Cloudflare. Las pruebas CI verifican que se produzca throttling en el sandbox, pero no demuestran un límite global estricto ni sustituyen una prueba de carga controlada o una revisión de WAF/DDoS.
+
