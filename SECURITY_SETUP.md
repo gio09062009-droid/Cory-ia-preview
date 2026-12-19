@@ -31,7 +31,11 @@ El código usa la IP de conexión como clave. Si falta un binding o Cloudflare n
 
 El archivo `_headers` añade CSP, anti-iframe, MIME sniffing, política de referencia, permisos y HSTS para los archivos estáticos del sitio. Cloudflare documenta que `_headers` no modifica respuestas generadas por Pages Functions/Workers; por eso las respuestas API también reciben `Cache-Control: no-store` y `X-Content-Type-Options: nosniff` desde el código del Worker.
 
-## 4. Pruebas obligatorias antes de producción
+## 4. Aislamiento del Preview
+
+El `index.html` de esta rama apunta a `https://cory-ai-api-security-test.gio09062009.workers.dev` tanto para chat como para voz (`/api/tts`). Ese Worker es un sandbox: prueba controles y límites, pero responde `501` en rutas de proveedor y no llama a Gemini ni a servicios TTS. No cambiar esas URLs a los Workers de producción durante las pruebas de seguridad. La voz y el chat reales se validarán por separado después de preparar una versión candidata con bindings y secretos preservados.
+
+## 5. Pruebas obligatorias antes de producción
 
 - El sitio carga avatar LivLiv, chat y voz.
 - La URL exacta del Preview funciona y su origen está permitido.
