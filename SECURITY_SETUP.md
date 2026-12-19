@@ -1,12 +1,18 @@
 # Cory Shield — configuración pendiente antes de desplegar el Worker
 
-Esta rama prepara cambios defensivos. No desplegar el Worker hasta completar los bindings y los orígenes permitidos.
+Esta rama ahora parte del código del Worker que estaba desplegado en Cloudflare al 19-12-2026, no del archivo antiguo del Preview. La copia anterior también se conserva en `backups/security-prep-2026-12-19-worker.js`; el snapshot del Worker desplegado se conserva en `backups/security-prep-2026-12-19-deployed-cory-ai-api.js`.
+
+**No desplegar el Worker hasta completar las variables, bindings y pruebas.**
 
 ## 1. CORS: variable obligatoria
 
-En Cloudflare > Workers & Pages > cory-ai-api > Settings > Variables and Secrets, crear/actualizar la variable de texto `ALLOWED_ORIGINS` con los orígenes exactos, separados por comas y sin rutas. Incluir el dominio canónico de Cory y el dominio exacto del Preview que se vaya a probar. No usar `*`.
+En Cloudflare > Workers & Pages > cory-ai-api > Settings > Variables and Secrets, crear una variable de texto llamada `ALLOWED_ORIGINS` con los orígenes exactos separados por comas (sin rutas ni barras finales):
 
-La API rechaza solicitudes de navegador si el origen no está en la lista. Las solicitudes servidor-a-servidor sin cabecera Origin siguen permitidas.
+- `https://gio09062009-droid.github.io`
+- `https://0a62547c.cory-ai-preview.pages.dev`
+- `https://security-cory-shield-2026121.cory-ai-preview.pages.dev`
+
+No usar `*`. El origen de producción y los de prueba deben estar autorizados explícitamente. Las solicitudes navegador con un origen no incluido reciben 403. Las solicitudes servidor-a-servidor sin cabecera Origin siguen permitidas. Si el valor no está configurado, el código rechaza los orígenes de navegador (modo seguro).
 
 ## 2. Rate Limiting bindings obligatorios
 
@@ -18,11 +24,13 @@ Crear tres Rate Limiting bindings en el Worker con estos nombres exactos:
 | CORY_VISION_LIMITER | 5 | 60 segundos |
 | CORY_TTS_LIMITER | 20 | 60 segundos |
 
-El código usa la IP de conexión como clave. Si falta un binding o Cloudflare no puede consultarlo, la ruta protegida responde 503 de forma segura en lugar de procesar solicitudes sin límite. Ajustar los límites tras observar el uso real.
+El código usa la IP de conexión como clave. Si falta un binding o Cloudflare no puede consultarlo, la ruta protegida responde 503 en lugar de procesar solicitudes sin límite.
+
+**Nota importante:** el Rate Limiting de Workers es aproximado y local a cada ubicación de Cloudflare; no es una barrera global exacta ni sustituye protección DDoS/WAF. Los umbrales deben ajustarse tras observar el uso legítimo.
 
 ## 3. CSP y cabeceras del sitio
 
-El archivo `_headers` añade CSP, anti-iframe, MIME sniffing, política de referencia, permisos y HSTS. La CSP conserva los orígenes que el sitio usa actualmente para LivLiv, la API y la voz. Si se añade otro proveedor legítimo, revisar y ampliar la política de forma específica.
+El archivo `_headers` añade CSP, anti-iframe, MIME sniffing, política de referencia, permisos y HSTS para los archivos estáticos del sitio. Cloudflare documenta que `_headers` no modifica respuestas generadas por Pages Functions/Workers; por eso las respuestas API también reciben `Cache-Control: no-store` y `X-Content-Type-Options: nosniff` desde el código del Worker.
 
 ## 4. Pruebas obligatorias antes de producción
 
@@ -34,5 +42,6 @@ El archivo `_headers` añade CSP, anti-iframe, MIME sniffing, política de refer
 - /health no revela nombres de modelos, secretos ni indicadores internos.
 - Los mensajes del historial se renderizan como texto, no como HTML.
 - Revisar en navegador la consola y la pestaña Network.
+- Confirmar que el rate limit no afecta a usuarios normales con varias solicitudes simultáneas.
 
-No guardar secretos en GitHub ni en este archivo. Configurar los secretos existentes directamente en Cloudflare.
+No guardar secretos en GitHub ni en este archivo. Los secretos existentes permanecen configurados directamente en Cloudflare.
