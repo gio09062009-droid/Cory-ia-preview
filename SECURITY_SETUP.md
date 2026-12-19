@@ -64,3 +64,24 @@ Una ejecución exitosa de GitHub Actions ([run 50505129417](https://github.com/g
 
 Importante: los límites de Workers son aproximados y locales a cada ubicación de Cloudflare. Las pruebas CI verifican que se produzca throttling en el sandbox, pero no demuestran un límite global estricto ni sustituyen una prueba de carga controlada o una revisión de WAF/DDoS.
 
+
+
+## 7. TTS Worker hardening candidate (not deployed)
+
+The file `cory-tts-worker-security-candidate.js` is a review candidate only. It has **not** been uploaded to `katia-elevenlabs-tts` and does not change the live voice service.
+
+Changes proposed for a controlled rollout:
+
+- Exact origin allowlist from `ALLOWED_ORIGINS`; no wildcard or broad Pages-subdomain regex.
+- Minimal `/health` response without revealing whether the provider key exists.
+- Required `TTS_RATE_LIMITER` binding and fail-closed behavior if it is absent or errors.
+- Request body bounded while streaming (8 KiB), rather than reading an unbounded body before checking its size.
+- Per-client key from Cloudflare's `CF-Connecting-IP`; missing client IP is rejected.
+- Provider error details are not reflected to public callers.
+- Provider key remains a Cloudflare secret binding, never a source-code value.
+
+Before deployment, create the `TTS_RATE_LIMITER` binding and set `ALLOWED_ORIGINS` to the exact browser origins, including the stable security Preview origin and the production GitHub Pages origin. Keep the existing `CHAT_RATE_LIMITER` binding until a verified cutover; do not remove it prematurely.
+
+### Edge/WAF limitation
+
+Both current Workers are exposed on `workers.dev`. Cloudflare documents `workers.dev` as a Free-website-style hostname intended for personal or hobby projects and recommends a Worker Route or Custom Domain for production workloads. Zone WAF custom rules and zone rate-limiting rules require traffic to pass through a hostname in a Cloudflare zone; they cannot simply be attached to a `workers.dev` URL. A future WAF layer therefore requires a domain/zone controlled by the project owner and a planned custom-domain or route migration. Do not change DNS or routing as part of this security branch.
