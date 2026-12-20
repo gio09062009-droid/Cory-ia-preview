@@ -22,6 +22,21 @@ jobs:
       - name: Check out branch
         uses: actions/checkout@v4
 
+      - name: Validate API Worker bounded streaming reads
+        run: |
+          node --check worker.js
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const source = await readFile('worker.js', 'utf8');
+          assert.ok(source.includes('async function readBodyLimited(request, maxBytes)'), 'Missing bounded body reader');
+          assert.ok(source.includes('request.body.getReader()'), 'Body must be read incrementally');
+          assert.equal(source.includes('request.text()'), false, 'Unbounded request.text() must not remain');
+          assert.equal(source.includes('"unknown"'), false, 'Missing client IP must not share a fallback bucket');
+          assert.equal(source.split('readBodyLimited(request,').length - 1, 4, 'Expected helper plus three bounded endpoint reads');
+          console.log('PASS API Worker streaming body-limit static checks');
+          NODE
+
       - name: Validate staged TTS Worker candidate
         run: |
           node --check cory-tts-worker-security-candidate.js
