@@ -43,11 +43,40 @@ function corsHeaders(request, env) {
 
 function clientKey(request) {
   const ip = request.headers.get("CF-Connecting-IP");
-  return ip && ip.length <= 64 ? ip : "unknown";
+  return ip && ip.length <= 64 ? ip : null;
+}
+
+async function readBodyLimited(request, maxBytes) {
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength !== null) {
+    const parsedLength = Number(declaredLength);
+    if (!Number.isSafeInteger(parsedLength) || parsedLength < 0) throw new TypeError("INVALID_CONTENT_LENGTH");
+    if (parsedLength > maxBytes) throw new RangeError("BODY_TOO_LARGE");
+  }
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new RangeError("BODY_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 
 async function checkLimit(binding, key) {
-  if (!binding || typeof binding.limit !== "function") return "unconfigured";
+  if (!key || !binding || typeof binding.limit !== "function") return "unconfigured";
   try {
     const result = await binding.limit({ key });
     return result?.success ? "ok" : "limited";
@@ -107,13 +136,10 @@ export default {
       }
 
       let ttsRaw;
-      try {
-        ttsRaw = await request.text();
-      } catch {
+      try { ttsRaw = await readBodyLimited(request, 8 * 1024); }
+      catch (error) {
+        if (error instanceof RangeError && error.message === "BODY_TOO_LARGE") return json({ ok: false, error: "La solicitud de voz es demasiado grande." }, 413, cors);
         return json({ ok: false, error: "Solicitud de voz no válida." }, 400, cors);
-      }
-      if (new TextEncoder().encode(ttsRaw).byteLength > 8 * 1024) {
-        return json({ ok: false, error: "La solicitud de voz es demasiado grande." }, 413, cors);
       }
       let ttsBody;
       try {
@@ -193,17 +219,12 @@ export default {
       const limited = rateLimitResponse(limit, cors);
       if (limited) return limited;
 
-      const declaredLength = Number(request.headers.get("Content-Length") || 0);
       const MAX_VISION_BODY_BYTES = 1536 * 1024;
-      if (declaredLength > MAX_VISION_BODY_BYTES) {
-        return json({ ok: false, error: "La captura es demasiado grande." }, 413, cors);
-      }
-
       let rawVision;
-      try { rawVision = await request.text(); }
-      catch { return json({ ok: false, error: "No se pudo leer la captura." }, 400, cors); }
-      if (new TextEncoder().encode(rawVision).byteLength > MAX_VISION_BODY_BYTES) {
-        return json({ ok: false, error: "La captura es demasiado grande." }, 413, cors);
+      try { rawVision = await readBodyLimited(request, MAX_VISION_BODY_BYTES); }
+      catch (error) {
+        if (error instanceof RangeError && error.message === "BODY_TOO_LARGE") return json({ ok: false, error: "La captura es demasiado grande." }, 413, cors);
+        return json({ ok: false, error: "No se pudo leer la captura." }, 400, cors);
       }
 
       let visionBody;
@@ -289,20 +310,11 @@ export default {
     const limited = rateLimitResponse(limit, cors);
     if (limited) return limited;
 
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > MAX_BODY_BYTES) {
-      return json({ ok: false, error: "Request body is too large." }, 413, cors);
-    }
-
     let raw;
-    try {
-      raw = await request.text();
-    } catch {
+    try { raw = await readBodyLimited(request, MAX_BODY_BYTES); }
+    catch (error) {
+      if (error instanceof RangeError && error.message === "BODY_TOO_LARGE") return json({ ok: false, error: "Request body is too large." }, 413, cors);
       return json({ ok: false, error: "Could not read request body." }, 400, cors);
-    }
-
-    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-      return json({ ok: false, error: "Request body is too large." }, 413, cors);
     }
 
     let body;
