@@ -10,6 +10,7 @@
   <style>
     :root{color-scheme:dark;--bg:#100b19;--panel:rgba(18,13,29,.78);--panel-strong:rgba(15,10,25,.94);--line:rgba(220,190,255,.17);--text:#fff8ff;--muted:#c8b9d1;--accent:#c38cff;--accent2:#f0b2d5;--user:#7546a8;--shadow:0 18px 60px rgba(0,0,0,.35)}
     [data-theme="light"]{color-scheme:light;--bg:#f6effb;--panel:rgba(255,250,255,.78);--panel-strong:rgba(255,250,255,.96);--line:rgba(92,53,118,.18);--text:#281b32;--muted:#6d5d78;--accent:#8050b2;--accent2:#c16b9c;--user:#8d62b9;--shadow:0 18px 50px rgba(53,30,70,.15)}
+    #characterBackground{position:fixed;inset:0;z-index:-2;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/IMG-20261229-WA0056.jpg") center center/cover no-repeat;transition:opacity .6s ease}body[data-character="yotsuba"] #characterBackground{opacity:1}.avatar-panel{transition:opacity .6s ease,transform .6s ease}.avatar-panel.switching{opacity:0;transform:scale(.985)}
     *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;isolation:isolate}
     body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(12,8,19,.15),rgba(12,8,19,.52) 48%,rgba(12,8,19,.88)),url("assets/file_0000000063e88212bc6dd4e89c310c31.png") center 20%/cover no-repeat,radial-gradient(ellipse at 50% 20%,#463054,#100b19 72%);transform:scale(1.01)}
     body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(9,6,15,.48),transparent 70%)}
@@ -34,12 +35,14 @@
   </style>
 </head>
 <body>
+  <div id="characterBackground" aria-hidden="true"></div>
   <main class="app">
     <header>
       <div class="brand"><div class="brand-mark">✦</div><div><h1>Cory AI</h1><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Conectando...</span></div></div></div>
       <div class="menu-wrap">
         <button class="icon-btn" id="menuButton" aria-label="Abrir menú" aria-expanded="false">⋮</button>
         <nav class="menu" id="menu" hidden>
+          <button id="yotsubaButton">Yotsuba Nakano</button>
           <button id="skullButton">💀　Activar Cory Dark</button>
           <button id="personalityButton">😈　Activar modo Tsundere</button>
           <button id="detailsButton">ⓘ　Detalles de Cory</button>
@@ -52,7 +55,7 @@
     </header>
     <section class="avatar-panel" aria-label="Avatar 2.5D de Cory"><canvas id="coryAvatar" aria-label="Cory animada"></canvas><span class="avatar-status" id="avatarStatus">Preparando avatar...</span><span class="avatar-credit">Avatar creado con IA · LivLiv</span></section>
     <section class="chat" aria-label="Conversación con Cory">
-      <div class="chat-top"><div><div class="chat-title">Chat privado con Cory</div><div class="chat-sub" id="chatSub">Tu compañera dulce, alegre y siempre dispuesta a ayudarte.</div></div><div class="chat-actions"><button class="small-btn" id="audioButton" aria-label="Activar o desactivar voz">🔊 Voz</button><button class="small-btn" id="floatButton" title="Función futura" disabled>▣ Flotante</button></div></div>
+      <div class="chat-top"><div><div class="chat-title" id="chatTitle">Chat privado con Cory</div><div class="chat-sub" id="chatSub">Tu compañera dulce, alegre y siempre dispuesta a ayudarte.</div></div><div class="chat-actions"><button class="small-btn" id="audioButton" aria-label="Activar o desactivar voz">🔊 Voz</button><button class="small-btn" id="floatButton" title="Función futura" disabled>▣ Flotante</button></div></div>
       <div class="messages" id="messages" aria-live="polite">
         <div class="welcome" id="welcome"><div class="spark">🦊</div><h2>¡Holaaa! ¿Cómo estás?</h2><p>¡Qué alegría leerte! Estoy acá para escucharte, charlar y ayudarte con lo que necesites. ¿Qué hacemos hoy?</p></div>
       </div>
@@ -70,6 +73,9 @@
     const API_URL = "https://cory-ai-api.gio09062009.workers.dev";
     const CORY_TTS_URL = "https://katia-elevenlabs-tts.gio09062009.workers.dev/cory-tts";
     const STORAGE_KEY = "cory_ai_chat_v1";
+    const YOTSUBA_STORAGE_KEY = "nakano_yotsuba_chat_v1";
+    const CORY_MODEL_PATH = "./assets/livliv/1215-1074c5.livliv";
+    const YOTSUBA_MODEL_PATH = "./assets/livliv/Yotsuba-Nakano.livliv";
     const ARCHIVE_KEY = "cory_ai_archives_v1";
     const DAY_KEY = "cory_ai_active_day_v1";
     const THEME_KEY = "cory_ai_theme_v1";
@@ -80,7 +86,7 @@
     let busy = false;
     const MODE_KEY = "cory_ai_personality_v1";
     const savedMode = localStorage.getItem(MODE_KEY);
-    let personalityMode = ["deredere","tsundere","skull"].includes(savedMode) ? savedMode : "deredere";
+    let personalityMode = ["deredere","tsundere","skull","yotsuba"].includes(savedMode) ? savedMode : "deredere";
     let voiceEnabled = localStorage.getItem(AUDIO_KEY) !== "false";
     let notificationsUntil = 0;
     let notificationTimer = null;
@@ -91,12 +97,14 @@
 
     function toast(message,duration=2600){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),duration)}
     function setStatus(ok,text){$("statusDot").style.background=ok?"#68d69b":"#e8a45b";$("statusText").textContent=text}
+    function activeHistoryKey(){return personalityMode==="yotsuba"?YOTSUBA_STORAGE_KEY:STORAGE_KEY;}
+    function setCharacterBackground(){document.body.dataset.character=personalityMode==="yotsuba"?"yotsuba":"cory";}
     async function initAvatar(){
       const status=$("avatarStatus");
       try{
         if(!Player.isSupported())throw new Error("Este navegador no admite WebGL2.");
         avatarPlayer=new Player($("coryAvatar"),{lang:"es",maxFrameRate:30,maxPixelRatio:1});
-        const model=await avatarPlayer.load("./assets/livliv/1215-1074c5.livliv");
+        const model=await avatarPlayer.load(personalityMode==="yotsuba"?YOTSUBA_MODEL_PATH:CORY_MODEL_PATH);
         avatarSpeech=createSpeech(avatarPlayer);
         avatarDriver=avatarPlayer.use({update(frame){
           const m=avatarMood;
@@ -125,7 +133,8 @@
           blend("mouthOpen",pose.mouth);
           blend("vowel",pose.vowel);
         }});
-        status.textContent="Cory 2.5D · En línea";
+        setCharacterBackground();
+        status.textContent=personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Cory 2.5D · En línea";
         status.style.color="#b8ffd4";
         applyAvatarPersonality();
         console.info("Cory LivLiv model loaded",model.name,model.expressions?.map(e=>e.id));
@@ -163,7 +172,19 @@
     function syncAppHeight(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",height+"px")}
     window.visualViewport?.addEventListener("resize",syncAppHeight);window.addEventListener("resize",syncAppHeight);syncAppHeight();
     function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);$("themeButton").textContent=theme==="dark"?"☀️　Cambiar a modo claro":"🌙　Cambiar a modo oscuro";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#100b19":"#f6effb"}
-    function updatePersonalityUI(){const tsundere=personalityMode==="tsundere";const skull=personalityMode==="skull";$("personalityButton").textContent=tsundere?"😇　Activar modo tierno":"😈　Activar modo Tsundere";$("skullButton").textContent=skull?"💀　Cory Dark activada":"💀　Activar Cory Dark";$("chatSub").textContent=skull?"Cory Dark · Gemini exclusivo":tsundere?"Modo Tsundere · Gemini":"Modo tierno · Gemini";document.title=skull?"Cory AI · 💀 Dark":tsundere?"Cory AI · Tsundere":"Cory AI";applyAvatarPersonality();}
+    function updatePersonalityUI(){const tsundere=personalityMode==="tsundere";const skull=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";$("personalityButton").textContent=tsundere?"😇　Activar modo tierno":"😈　Activar modo Tsundere";$("skullButton").textContent=skull?"💀　Cory Dark activada":"💀　Activar Cory Dark";$("chatTitle").textContent=yotsuba?"Chat privado con Yotsuba":"Chat privado con Cory";$("chatSub").textContent=yotsuba?"Yotsuba Nakano · Deredere":skull?"Cory Dark · Gemini exclusivo":tsundere?"Modo Tsundere · Gemini":"Modo tierno · Gemini";document.title=yotsuba?"Nakano AI · Yotsuba Nakano":skull?"Cory AI · 💀 Dark":tsundere?"Cory AI · Tsundere":"Cory AI";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano";setCharacterBackground();applyAvatarPersonality();}
+    async function switchMode(nextMode){
+      if(!["deredere","tsundere","skull","yotsuba"].includes(nextMode)||nextMode===personalityMode)return;
+      saveHistory();const previousMode=personalityMode;personalityMode=nextMode;localStorage.setItem(MODE_KEY,personalityMode);
+      try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");if(!Array.isArray(history))history=[];}catch{history=[];}
+      renderHistory();updatePersonalityUI();
+      const wanted=personalityMode==="yotsuba"?YOTSUBA_MODEL_PATH:CORY_MODEL_PATH;const current=previousMode==="yotsuba"?YOTSUBA_MODEL_PATH:CORY_MODEL_PATH;
+      if(wanted!==current&&avatarPlayer){const panel=document.querySelector(".avatar-panel");panel.classList.add("switching");await new Promise(resolve=>setTimeout(resolve,300));
+        try{const model=await avatarPlayer.load(wanted);avatarSpeech=createSpeech(avatarPlayer);avatarMood={kind:"happy",elapsed:0,duration:5};$("avatarStatus").textContent=(personalityMode==="yotsuba"?"Yotsuba Nakano":"Cory")+" 2.5D · En línea";console.info("Character model loaded",model.name);}
+        catch(error){personalityMode=previousMode;localStorage.setItem(MODE_KEY,personalityMode);try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");}catch{history=[];}renderHistory();updatePersonalityUI();toast("No se pudo cargar el modelo. Se conservó el personaje anterior.");console.error(error);}
+        panel.classList.remove("switching");}
+      closeMenu();toast(personalityMode==="yotsuba"?"🌸 Yotsuba Nakano activada":personalityMode==="skull"?"Cory Dark activada":personalityMode==="tsundere"?"Modo Tsundere activado":"Modo tierno activado");
+    }
     function closeMenu(){$("menu").hidden=true;$("menuButton").setAttribute("aria-expanded","false")}
     function openMenu(){const hidden=$("menu").hidden;$("menu").hidden=!hidden;$("menuButton").setAttribute("aria-expanded",String(hidden))}
     function localDayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -174,8 +195,8 @@
     function scheduleDailyReset(){const now=new Date();const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,2);setTimeout(()=>{const changed=rolloverDay();if(changed){history=[];renderHistory();toast("🌅 Nuevo día: empezamos una conversación nueva. La anterior está en Historial.")}scheduleDailyReset()},Math.max(1000,next-now))}
     function renderArchiveList(){const list=$("archiveList");const items=readArchives().sort((a,b)=>b.date.localeCompare(a.date));list.innerHTML="";if(!items.length){list.innerHTML='<div class="archive-empty">Todavía no hay conversaciones anteriores guardadas.</div>';return}items.forEach(item=>{const button=document.createElement("button");button.className="archive-item";const info=document.createElement("span");const title=document.createElement("strong");title.textContent=item.title||("Conversación del "+item.date);const detail=document.createElement("small");detail.textContent=(item.messages?.length||0)+" mensajes · "+item.date;info.append(title,detail);const arrow=document.createElement("span");arrow.textContent="Abrir →";button.append(info,arrow);button.addEventListener("click",()=>{if(!Array.isArray(item.messages))return;history=item.messages.slice();saveHistory();renderHistory();$("historyModal").hidden=true;toast("Conversación del "+item.date+" recuperada.")});list.append(button)})}
     function openHistory(){renderArchiveList();$("historyModal").hidden=false;closeMenu() }
-    function saveHistory(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(history.slice(-60)))}catch(e){toast("No se pudo guardar el historial en este dispositivo.")}}
-    function addMessage(role,text,save=true){$("welcome")?.remove();const wrap=document.createElement("div");wrap.className="msg "+(role==="user"?"user":"cory");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;const meta=document.createElement("div");meta.className="meta";meta.textContent=role==="user"?"Tú":"Cory";wrap.append(bubble,meta);messagesEl.appendChild(wrap);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role:role==="user"?"user":"model",content:text});saveHistory()}return wrap}
+    function saveHistory(){try{localStorage.setItem(activeHistoryKey(),JSON.stringify(history.slice(-60)))}catch(e){toast("No se pudo guardar el historial en este dispositivo.")}}
+    function addMessage(role,text,save=true){$("welcome")?.remove();const wrap=document.createElement("div");wrap.className="msg "+(role==="user"?"user":"cory");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;const meta=document.createElement("div");meta.className="meta";meta.textContent=role==="user"?"Tú":personalityMode==="yotsuba"?"Yotsuba":"Cory";wrap.append(bubble,meta);messagesEl.appendChild(wrap);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role:role==="user"?"user":"model",content:text});saveHistory()}return wrap}
     function renderHistory(){messagesEl.innerHTML="";if(!history.length){messagesEl.innerHTML='<div class="welcome" id="welcome"><div class="spark">🦊</div><h2>¡Holaaa! ¿Cómo estás?</h2><p>¡Qué alegría leerte! Estoy acá para escucharte, charlar y ayudarte con lo que necesites. ¿Qué hacemos hoy?</p></div>';return}history.forEach(m=>addMessage(m.role==="user"?"user":"model",m.content,false))}
     function showTyping(){const el=document.createElement("div");el.className="msg cory";el.id="typing";el.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div><div class="meta">Cory está pensando...</div>';messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight}
     function extractReply(data){if(typeof data==="string")return data;return data?.reply||data?.response||data?.text||data?.message||data?.output_text||data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||data?.choices?.[0]?.message?.content||data?.result?.text||""}
@@ -240,8 +261,9 @@
     function disableNotifications(){notificationsUntil=0;clearTimeout(notificationTimer);$("notificationPill").textContent="🔔 Notificaciones apagadas";$("notificationButton").textContent="Activar 15 min";toast("Notificaciones desactivadas.")}
     function notifyIncoming(text){if(notificationsUntil>Date.now()&&document.hidden&&"Notification"in window&&Notification.permission==="granted"){new Notification("Cory AI",{body:text.slice(0,120)})}}
     $("menuButton").addEventListener("click",openMenu);document.addEventListener("click",e=>{if(!$("menu").contains(e.target)&&e.target!==$("menuButton"))closeMenu()});
-    $("skullButton").addEventListener("click",()=>{personalityMode="skull";localStorage.setItem(MODE_KEY,personalityMode);updatePersonalityUI();closeMenu();toast("💀 Cory Dark activada · Gemini exclusivo");});
-    $("personalityButton").addEventListener("click",()=>{personalityMode=personalityMode==="tsundere"?"deredere":"tsundere";localStorage.setItem(MODE_KEY,personalityMode);updatePersonalityUI();closeMenu();toast(personalityMode==="tsundere"?"😈 Modo Tsundere activado · Gemini":"😇 Modo tierno activado · Gemini");});
+    $("yotsubaButton").addEventListener("click",()=>switchMode("yotsuba"));
+    $("skullButton").addEventListener("click",()=>switchMode("skull"));
+    $("personalityButton").addEventListener("click",()=>switchMode(personalityMode==="tsundere"?"deredere":"tsundere"));
     $("themeButton").addEventListener("click",()=>{setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");closeMenu()});
     $("detailsButton").addEventListener("click",()=>{$("detailsModal").hidden=false;closeMenu()});$("closeDetails").addEventListener("click",()=>$("detailsModal").hidden=true);$("detailsModal").addEventListener("click",e=>{if(e.target===$("detailsModal"))$("detailsModal").hidden=true});
     $("audioButton").addEventListener("click",()=>setAudio(!voiceEnabled));initSpeechInput();$("audioMenuButton").addEventListener("click",()=>{setAudio(!voiceEnabled);closeMenu()});
@@ -252,7 +274,7 @@
     $("chatForm").addEventListener("submit",e=>{e.preventDefault();const text=$("messageInput").value.trim();if(!text)return;$("messageInput").value="";$("messageInput").style.height="auto";sendMessage(text)});
     $("messageInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px"});
     $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
-    setTheme(localStorage.getItem(THEME_KEY)||"dark");updatePersonalityUI();setAudio(voiceEnabled);rolloverDay();try{history=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}renderHistory();scheduleDailyReset();showLivLivNotice();initAvatar();checkApi();setInterval(checkApi,60000);
+    setTheme(localStorage.getItem(THEME_KEY)||"dark");updatePersonalityUI();setAudio(voiceEnabled);rolloverDay();try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}renderHistory();scheduleDailyReset();showLivLivNotice();initAvatar();checkApi();setInterval(checkApi,60000);
     if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   </script>
 </body>
