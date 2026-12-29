@@ -43,7 +43,7 @@
         <button class="icon-btn" id="menuButton" aria-label="Abrir menú" aria-expanded="false">⋮</button>
         <nav class="menu" id="menu" hidden>
           <button id="yotsubaButton">Yotsuba Nakano</button>
-          <button id="skullButton">💀　Activar Cory Dark</button>
+          <button id="skullButton">💀　Activar Nino Nakano</button>
           <button id="personalityButton">😈　Activar modo Tsundere</button>
           <button id="detailsButton">ⓘ　Detalles de Cory</button>
           <button id="themeButton">☀️　Cambiar a modo claro</button>
@@ -66,7 +66,7 @@
   <section class="modal" id="livlivNotice" hidden role="dialog" aria-modal="true" aria-labelledby="livlivNoticeTitle"><div class="modal-card"><h2 id="livlivNoticeTitle">Bienvenido a Cory AI</h2><p>¡Antes de comenzar, queremos contarte algo!</p><p>Cory utiliza un personaje virtual 2.5D desarrollado con tecnología de LivLiv para ofrecer una experiencia más interactiva.</p><p><strong>Sobre el personaje</strong></p><p>• El avatar puede mostrar expresiones y movimientos.<br>• Puede sincronizar los movimientos de su boca con la voz.<br>• Sus reacciones pueden cambiar según la personalidad seleccionada: 😇, 😈 o 💀.<br>• El avatar puede permanecer visible mientras escribís, incluso cuando aparece el teclado.</p><p><strong>Privacidad y funcionamiento</strong></p><p>Las expresiones del personaje son animaciones digitales. No representan emociones reales ni implican que el avatar pueda verte o escucharte, salvo que alguna función específica solicite y tenga habilitado ese permiso.</p><p>El uso del personaje está sujeto a las condiciones y autorizaciones de su creador. El personaje fue generado con IA mediante tecnología de LivLiv.</p><p>Al continuar, confirmás que leíste y comprendiste este aviso.</p><button id="acceptLivlivNotice">De acuerdo, entrar a Cory</button></div></section>
   <div class="toast" id="toast" role="status"></div>
   <section class="modal" id="historyModal" hidden role="dialog" aria-modal="true" aria-labelledby="historyTitle"><div class="modal-card"><h2 id="historyTitle">🕘 Historial de conversaciones</h2><p>Conversaciones guardadas automáticamente por día en este dispositivo.</p><div class="archive-list" id="archiveList"></div><button id="closeHistory">Cerrar</button></div></section>
-  <section class="modal" id="detailsModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal-card"><h2 id="detailsTitle">Sobre Cory</h2><p>Cory tiene tres personalidades seleccionables desde el menú ⋮: 😇 Deredere, dulce y comprensiva con Google Gemini; 😈 Tsundere, orgullosa, bromista y juguetona con Google Gemini; y 💀 Cory Dark, intensa, sarcástica y teatral con Gemini independiente. Las tres comparten el historial local. En temas serios, todas responden con empatía y respeto.</p><p><strong>Funciones disponibles:</strong> chat con IA, cambio de personalidad, historial local, tema claro/oscuro y lectura de respuestas si el navegador admite voz.</p><p><strong>Voz adaptable:</strong> Cory utiliza su voz oficial de ElevenLabs y ajusta la expresividad según la personalidad activa: Deredere, Tsundere o Cory Dark.</p><p><strong>Avatar 2.5D:</strong> Cory se mueve, parpadea y muestra las expresiones y acciones disponibles en su modelo. La voz puede sincronizarse con su boca. El personaje fue generado con IA mediante tecnología de LivLiv.</p><p><strong>En desarrollo:</strong> modo flotante real y notificaciones fiables en segundo plano.</p><button id="closeDetails">Entendido</button></div></section>
+  <section class="modal" id="detailsModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal-card"><h2 id="detailsTitle">Sobre Cory</h2><p>Los personajes disponibles desde el menú ⋮ son: Yotsuba Nakano, con personalidad Deredere; Nino Nakano, con su personalidad original del anime; y el modo Tsundere de Cory, que sigue separado. Cada personaje guarda su propio historial local. En temas serios, todos responden con empatía y respeto.</p><p><strong>Funciones disponibles:</strong> chat con IA, cambio de personalidad, historial local, tema claro/oscuro y lectura de respuestas si el navegador admite voz.</p><p><strong>Voz:</strong> se conserva el servicio de voz actual. La voz propia de Nino todavía queda pendiente de elegir y probar.</p><p><strong>Avatar 2.5D:</strong> Cory se mueve, parpadea y muestra las expresiones y acciones disponibles en su modelo. La voz puede sincronizarse con su boca. El personaje fue generado con IA mediante tecnología de LivLiv.</p><p><strong>En desarrollo:</strong> modo flotante real y notificaciones fiables en segundo plano.</p><button id="closeDetails">Entendido</button></div></section>
   <script type="module">
     import { Player } from "https://cdn.jsdelivr.net/npm/@livliv-dev/player@0.7.2/dist/index.js";
     import { createSpeech } from "https://cdn.jsdelivr.net/npm/@livliv-dev/player@0.7.2/dist/voice.js";
@@ -74,6 +74,7 @@
     const CORY_TTS_URL = "https://katia-elevenlabs-tts.gio09062009.workers.dev/cory-tts";
     const STORAGE_KEY = "cory_ai_chat_v1";
     const YOTSUBA_STORAGE_KEY = "nakano_yotsuba_chat_v1";
+    const NINO_STORAGE_KEY = "nakano_nino_chat_v1";
     const CORY_MODEL_PATH = "./assets/livliv/1215-1074c5.livliv";
     const YOTSUBA_MODEL_PATH = "./assets/livliv/Yotsuba-Nakano.livliv";
     const ARCHIVE_KEY = "cory_ai_archives_v1";
@@ -97,7 +98,7 @@
 
     function toast(message,duration=2600){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),duration)}
     function setStatus(ok,text){$("statusDot").style.background=ok?"#68d69b":"#e8a45b";$("statusText").textContent=text}
-    function activeHistoryKey(){return personalityMode==="yotsuba"?YOTSUBA_STORAGE_KEY:STORAGE_KEY;}
+    function activeHistoryKey(){return personalityMode==="yotsuba"?YOTSUBA_STORAGE_KEY:personalityMode==="skull"?NINO_STORAGE_KEY:STORAGE_KEY;}
     function setCharacterBackground(){document.body.dataset.character=personalityMode==="yotsuba"?"yotsuba":"cory";}
     async function initAvatar(){
       const status=$("avatarStatus");
@@ -134,7 +135,7 @@
           blend("vowel",pose.vowel);
         }});
         setCharacterBackground();
-        status.textContent=personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Cory 2.5D · En línea";
+        status.textContent=personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":personalityMode==="skull"?"Avatar temporal · modelo de Nino pendiente":"Cory 2.5D · En línea";
         status.style.color="#b8ffd4";
         applyAvatarPersonality();
         console.info("Cory LivLiv model loaded",model.name,model.expressions?.map(e=>e.id));
@@ -150,7 +151,7 @@
       avatarPlayer.setExpression(kind==="happy"&&avatarPlayer.expressions?.some(e=>e.id==="smile")?"smile":null);
     }
     function applyAvatarPersonality(){
-      const kind=personalityMode==="skull"?"curious":personalityMode==="tsundere"?"shy":"happy";
+      const kind=personalityMode==="skull"||personalityMode==="tsundere"?"shy":"happy";
       setAvatarExpression(kind,5.2);
     }
     function reactAvatar(text){
@@ -162,9 +163,9 @@
       else if(/hola|buenas|buenos días|buenas noches|graci|genial|buenísimo|perfect|me encanta|qué lindo/.test(value)){kind="happy";action="nod";}
       else if(/[?¿]|cómo|por qué|cual|cuál/.test(value)){kind="curious";action="tilt";}
       else if(personalityMode==="tsundere"){kind="shy";action="shy";}
-      else if(personalityMode==="skull"){kind="angry";action="shake";}
+      else if(personalityMode==="skull"){kind="shy";action="shy";}
       if(personalityMode==="tsundere"&&kind==="happy")kind="shy";
-      if(personalityMode==="skull"&&kind==="happy")kind="curious";
+      if(personalityMode==="skull"&&kind==="happy")kind="shy";
       setAvatarExpression(kind,4.8);
       try{avatarPlayer.act(action);}catch{}
     }
@@ -172,7 +173,7 @@
     function syncAppHeight(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",height+"px")}
     window.visualViewport?.addEventListener("resize",syncAppHeight);window.addEventListener("resize",syncAppHeight);syncAppHeight();
     function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);$("themeButton").textContent=theme==="dark"?"☀️　Cambiar a modo claro":"🌙　Cambiar a modo oscuro";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#100b19":"#f6effb"}
-    function updatePersonalityUI(){const tsundere=personalityMode==="tsundere";const skull=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";$("personalityButton").textContent=tsundere?"😇　Activar modo tierno":"😈　Activar modo Tsundere";$("skullButton").textContent=skull?"💀　Cory Dark activada":"💀　Activar Cory Dark";$("chatTitle").textContent=yotsuba?"Chat privado con Yotsuba":"Chat privado con Cory";$("chatSub").textContent=yotsuba?"Yotsuba Nakano · Deredere":skull?"Cory Dark · Gemini exclusivo":tsundere?"Modo Tsundere · Gemini":"Modo tierno · Gemini";document.title=yotsuba?"Nakano AI · Yotsuba Nakano":skull?"Cory AI · 💀 Dark":tsundere?"Cory AI · Tsundere":"Cory AI";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano";setCharacterBackground();applyAvatarPersonality();}
+    function updatePersonalityUI(){const tsundere=personalityMode==="tsundere";const nino=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";$("personalityButton").textContent=tsundere?"😇　Activar modo tierno":"😈　Activar modo Tsundere";$("skullButton").textContent=nino?"✓　Nino Nakano activa":"💀　Activar Nino Nakano";$("chatTitle").textContent=yotsuba?"Chat privado con Yotsuba Nakano":nino?"Chat privado con Nino Nakano":"Chat privado con Cory";$("chatSub").textContent=yotsuba?"Yotsuba Nakano · Deredere":nino?"Nino Nakano · Personalidad original":tsundere?"Modo Tsundere · Gemini":"Modo tierno · Gemini";document.title=yotsuba||nino?"Nakano AI · "+(nino?"Nino Nakano":"Yotsuba Nakano"):tsundere?"Cory AI · Tsundere":"Cory AI";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano";$("messageInput").placeholder=nino?"Escribile algo a Nino...":yotsuba?"Escribile algo a Yotsuba...":"Escribile algo a Cory...";setCharacterBackground();applyAvatarPersonality();}
     async function switchMode(nextMode){
       if(!["deredere","tsundere","skull","yotsuba"].includes(nextMode)||nextMode===personalityMode)return;
       saveHistory();const previousMode=personalityMode;personalityMode=nextMode;localStorage.setItem(MODE_KEY,personalityMode);
@@ -180,10 +181,10 @@
       renderHistory();updatePersonalityUI();
       const wanted=personalityMode==="yotsuba"?YOTSUBA_MODEL_PATH:CORY_MODEL_PATH;const current=previousMode==="yotsuba"?YOTSUBA_MODEL_PATH:CORY_MODEL_PATH;
       if(wanted!==current&&avatarPlayer){const panel=document.querySelector(".avatar-panel");panel.classList.add("switching");await new Promise(resolve=>setTimeout(resolve,300));
-        try{const model=await avatarPlayer.load(wanted);avatarSpeech=createSpeech(avatarPlayer);avatarMood={kind:"happy",elapsed:0,duration:5};$("avatarStatus").textContent=(personalityMode==="yotsuba"?"Yotsuba Nakano":"Cory")+" 2.5D · En línea";console.info("Character model loaded",model.name);}
+        try{const model=await avatarPlayer.load(wanted);avatarSpeech=createSpeech(avatarPlayer);avatarMood={kind:"happy",elapsed:0,duration:5};$("avatarStatus").textContent=personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":personalityMode==="skull"?"Avatar temporal · modelo de Nino pendiente":"Cory 2.5D · En línea";console.info("Character model loaded",model.name);}
         catch(error){personalityMode=previousMode;localStorage.setItem(MODE_KEY,personalityMode);try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");}catch{history=[];}renderHistory();updatePersonalityUI();toast("No se pudo cargar el modelo. Se conservó el personaje anterior.");console.error(error);}
         panel.classList.remove("switching");}
-      closeMenu();toast(personalityMode==="yotsuba"?"🌸 Yotsuba Nakano activada":personalityMode==="skull"?"Cory Dark activada":personalityMode==="tsundere"?"Modo Tsundere activado":"Modo tierno activado");
+      closeMenu();toast(personalityMode==="yotsuba"?"🌸 Yotsuba Nakano activada":personalityMode==="skull"?"💀 Nino Nakano activada":personalityMode==="tsundere"?"Modo Tsundere activado":"Modo tierno activado");
     }
     function closeMenu(){$("menu").hidden=true;$("menuButton").setAttribute("aria-expanded","false")}
     function openMenu(){const hidden=$("menu").hidden;$("menu").hidden=!hidden;$("menuButton").setAttribute("aria-expanded",String(hidden))}
@@ -196,9 +197,9 @@
     function renderArchiveList(){const list=$("archiveList");const items=readArchives().sort((a,b)=>b.date.localeCompare(a.date));list.innerHTML="";if(!items.length){list.innerHTML='<div class="archive-empty">Todavía no hay conversaciones anteriores guardadas.</div>';return}items.forEach(item=>{const button=document.createElement("button");button.className="archive-item";const info=document.createElement("span");const title=document.createElement("strong");title.textContent=item.title||("Conversación del "+item.date);const detail=document.createElement("small");detail.textContent=(item.messages?.length||0)+" mensajes · "+item.date;info.append(title,detail);const arrow=document.createElement("span");arrow.textContent="Abrir →";button.append(info,arrow);button.addEventListener("click",()=>{if(!Array.isArray(item.messages))return;history=item.messages.slice();saveHistory();renderHistory();$("historyModal").hidden=true;toast("Conversación del "+item.date+" recuperada.")});list.append(button)})}
     function openHistory(){renderArchiveList();$("historyModal").hidden=false;closeMenu() }
     function saveHistory(){try{localStorage.setItem(activeHistoryKey(),JSON.stringify(history.slice(-60)))}catch(e){toast("No se pudo guardar el historial en este dispositivo.")}}
-    function addMessage(role,text,save=true){$("welcome")?.remove();const wrap=document.createElement("div");wrap.className="msg "+(role==="user"?"user":"cory");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;const meta=document.createElement("div");meta.className="meta";meta.textContent=role==="user"?"Tú":personalityMode==="yotsuba"?"Yotsuba":"Cory";wrap.append(bubble,meta);messagesEl.appendChild(wrap);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role:role==="user"?"user":"model",content:text});saveHistory()}return wrap}
+    function addMessage(role,text,save=true){$("welcome")?.remove();const wrap=document.createElement("div");wrap.className="msg "+(role==="user"?"user":"cory");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;const meta=document.createElement("div");meta.className="meta";meta.textContent=role==="user"?"Tú":personalityMode==="yotsuba"?"Yotsuba":personalityMode==="skull"?"Nino":"Cory";wrap.append(bubble,meta);messagesEl.appendChild(wrap);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role:role==="user"?"user":"model",content:text});saveHistory()}return wrap}
     function renderHistory(){messagesEl.innerHTML="";if(!history.length){messagesEl.innerHTML='<div class="welcome" id="welcome"><div class="spark">🦊</div><h2>¡Holaaa! ¿Cómo estás?</h2><p>¡Qué alegría leerte! Estoy acá para escucharte, charlar y ayudarte con lo que necesites. ¿Qué hacemos hoy?</p></div>';return}history.forEach(m=>addMessage(m.role==="user"?"user":"model",m.content,false))}
-    function showTyping(){const el=document.createElement("div");el.className="msg cory";el.id="typing";el.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div><div class="meta">Cory está pensando...</div>';messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight}
+    function showTyping(){const el=document.createElement("div");el.className="msg cory";el.id="typing";el.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div><div class="meta">'+(personalityMode==="yotsuba"?"Yotsuba":personalityMode==="skull"?"Nino":"Cory")+' está pensando...</div>';messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight}
     function extractReply(data){if(typeof data==="string")return data;return data?.reply||data?.response||data?.text||data?.message||data?.output_text||data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||data?.choices?.[0]?.message?.content||data?.result?.text||""}
     async function sendMessage(text){if(busy||!text.trim())return;try{avatarSpeech?.unlock()}catch{}reactAvatar(text);busy=true;$("sendButton").disabled=true;addMessage("user",text);showTyping();try{const messages=history.slice(-20).map(m=>({role:m.role==="assistant"?"model":m.role,content:m.content}));const response=await fetch(API_URL+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,mode:personalityMode})});const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("La API devolvió una respuesta que no es JSON.")}if(!response.ok)throw new Error(data.error||data.message||("Error HTTP "+response.status));const reply=extractReply(data);if(!reply)throw new Error("La API respondió, pero no encontré el texto de Cory.");$("typing")?.remove();addMessage("model",reply);reactAvatar(reply);if(voiceEnabled)speak(reply);notifyIncoming(reply)}catch(error){$("typing")?.remove();addMessage("model","¡Tch! No pude conectar con mi cerebro ahora mismo. Revisá tu conexión e intentá de nuevo. ("+error.message+")");}finally{busy=false;$("sendButton").disabled=false;$("messageInput").focus()}}
     let currentAudio=null;let currentAudioUrl=null;
@@ -259,7 +260,7 @@
     async function checkApi(){try{const r=await fetch(API_URL+"/health",{cache:"no-store"});const d=await r.json();setStatus(r.ok&&d.ok,r.ok&&d.ok?(d.ttsConfigured?"Cory conectada · voz lista":"Cory conectada · voz pendiente"):"API no disponible");}catch{setStatus(false,"Sin conexión con la API")}}
     async function enableNotifications(){if(!("Notification"in window)){toast("Tu navegador no admite notificaciones.");return}const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;if(permission!=="granted"){toast("No se concedió permiso para notificaciones.");return}notificationsUntil=Date.now()+15*60*1000;$("notificationPill").textContent="🔔 Activas · 15 min";$("notificationButton").textContent="Desactivar";clearTimeout(notificationTimer);notificationTimer=setTimeout(disableNotifications,15*60*1000);toast("Notificaciones activadas durante 15 minutos.")}
     function disableNotifications(){notificationsUntil=0;clearTimeout(notificationTimer);$("notificationPill").textContent="🔔 Notificaciones apagadas";$("notificationButton").textContent="Activar 15 min";toast("Notificaciones desactivadas.")}
-    function notifyIncoming(text){if(notificationsUntil>Date.now()&&document.hidden&&"Notification"in window&&Notification.permission==="granted"){new Notification("Cory AI",{body:text.slice(0,120)})}}
+    function notifyIncoming(text){if(notificationsUntil>Date.now()&&document.hidden&&"Notification"in window&&Notification.permission==="granted"){new Notification(personalityMode==="yotsuba"?"Yotsuba Nakano":personalityMode==="skull"?"Nino Nakano":"Cory AI",{body:text.slice(0,120)})}}
     $("menuButton").addEventListener("click",openMenu);document.addEventListener("click",e=>{if(!$("menu").contains(e.target)&&e.target!==$("menuButton"))closeMenu()});
     $("yotsubaButton").addEventListener("click",()=>switchMode("yotsuba"));
     $("skullButton").addEventListener("click",()=>switchMode("skull"));
