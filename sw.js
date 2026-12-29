@@ -1,5 +1,5 @@
-const CACHE_NAME = "cory-ai-v9-elevenlabs-personality";
-const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./assets/file_0000000063e88212bc6dd4e89c310c31.png", "./assets/livliv/1215-1074c5.livliv"];
+const CACHE_NAME = "nakano-ai-yotsuba-v1";
+const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./assets/file_0000000063e88212bc6dd4e89c310c31.png", "./assets/IMG-20261229-WA0056.jpg", "./assets/livliv/1215-1074c5.livliv", "./assets/livliv/Yotsuba-Nakano.livliv"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
 });
