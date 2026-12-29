@@ -43,7 +43,7 @@
         <button class="icon-btn" id="menuButton" aria-label="Abrir menú" aria-expanded="false">⋮</button>
         <nav class="menu" id="menu" hidden>
           <button id="yotsubaButton">Yotsuba Nakano</button>
-          <button id="skullButton">💀　Activar Nino Nakano</button>
+          <button id="skullButton">Nino Nakano</button>
           <button id="personalityButton">😈　Activar modo Tsundere</button>
           <button id="detailsButton">ⓘ　Detalles de Cory</button>
           <button id="themeButton">☀️　Cambiar a modo claro</button>
@@ -175,7 +175,7 @@
     function syncAppHeight(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",height+"px")}
     window.visualViewport?.addEventListener("resize",syncAppHeight);window.addEventListener("resize",syncAppHeight);syncAppHeight();
     function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);$("themeButton").textContent=theme==="dark"?"☀️　Cambiar a modo claro":"🌙　Cambiar a modo oscuro";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#100b19":"#f6effb"}
-    function updatePersonalityUI(){const tsundere=personalityMode==="tsundere";const nino=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";$("personalityButton").textContent=tsundere?"😇　Activar modo tierno":"😈　Activar modo Tsundere";$("skullButton").textContent=nino?"✓　Nino Nakano activa":"💀　Activar Nino Nakano";$("chatTitle").textContent=yotsuba?"Chat privado con Yotsuba Nakano":nino?"Chat privado con Nino Nakano":"Chat privado con Cory";$("chatSub").textContent=yotsuba?"Yotsuba Nakano · Deredere":nino?"Nino Nakano · Personalidad original":tsundere?"Modo Tsundere · Gemini":"Modo tierno · Gemini";document.title=yotsuba||nino?"Nakano AI · "+(nino?"Nino Nakano":"Yotsuba Nakano"):tsundere?"Cory AI · Tsundere":"Cory AI";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano";$("messageInput").placeholder=nino?"Escribile algo a Nino...":yotsuba?"Escribile algo a Yotsuba...":"Escribile algo a Cory...";setCharacterBackground();applyAvatarPersonality();}
+    function updatePersonalityUI(){const tsundere=personalityMode==="tsundere";const nino=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";$("personalityButton").textContent=tsundere?"😇　Activar modo tierno":"😈　Activar modo Tsundere";$("skullButton").textContent=nino?"✓　Nino Nakano activa":"Nino Nakano";$("chatTitle").textContent=yotsuba?"Chat privado con Yotsuba Nakano":nino?"Chat privado con Nino Nakano":"Chat privado con Cory";$("chatSub").textContent=yotsuba?"Yotsuba Nakano · Deredere":nino?"Nino Nakano · Personalidad original":tsundere?"Modo Tsundere · Gemini":"Modo tierno · Gemini";document.title=yotsuba||nino?"Nakano AI · "+(nino?"Nino Nakano":"Yotsuba Nakano"):tsundere?"Cory AI · Tsundere":"Cory AI";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano";$("messageInput").placeholder=nino?"Escribile algo a Nino...":yotsuba?"Escribile algo a Yotsuba...":"Escribile algo a Cory...";setCharacterBackground();applyAvatarPersonality();}
     async function switchMode(nextMode){
       if(!["deredere","tsundere","skull","yotsuba"].includes(nextMode)||nextMode===personalityMode)return;
       saveHistory();const previousMode=personalityMode;personalityMode=nextMode;localStorage.setItem(MODE_KEY,personalityMode);
