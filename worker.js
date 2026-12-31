@@ -60,7 +60,7 @@ export default {
         configured: Boolean(env.GEMINI_API_KEY),
         groqConfigured: Boolean(env.APY_GROQ),
         skullConfigured: Boolean(env.GEMINI_SKULL_API_KEY),
-        ichikaConfigured: Boolean(env.ICHIKA_GEMINI_API_KEY),
+        ichikaConfigured: Boolean(env.ICHUKA_APY),
         ichikaModel: env.ICHIKA_GEMINI_MODEL || env.GEMINI_MODEL || DEFAULT_MODEL,
         ttsConfigured: Boolean(env.UNREAL_SPEECH_API_KEY),
         model: env.GEMINI_MODEL || DEFAULT_MODEL
@@ -174,10 +174,10 @@ export default {
         return json({ ok: false, error: "La imagen JPEG no es válida o supera el límite." }, 400, cors);
       }
 
-      const apiKey = mode === "ichika" ? env.ICHIKA_GEMINI_API_KEY : mode === "skull" ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+      const apiKey = mode === "ichika" ? env.ICHUKA_APY : mode === "skull" ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
       if (!apiKey) {
         return json({ ok: false, error: mode === "ichika"
-          ? "Ichika necesita el secreto ICHIKA_GEMINI_API_KEY en Cloudflare."
+          ? "Ichika necesita el secreto ICHUKA_APY en Cloudflare."
           : mode === "skull" ? "Nino Nakano necesita GEMINI_SKULL_API_KEY para analizar imágenes."
           : "La visión necesita GEMINI_API_KEY en Cloudflare." }, 503, cors);
       }
@@ -271,8 +271,8 @@ export default {
     const useGroq = mode === "tsundere";
     const useSkull = mode === "skull";
     const useIchika = mode === "ichika";
-    const apiKey = useIchika ? env.ICHIKA_GEMINI_API_KEY : useGroq ? env.APY_GROQ : useSkull ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
-    if (!apiKey) return json({ok:false,error:useIchika ? "Ichika necesita el secreto ICHIKA_GEMINI_API_KEY en Cloudflare." : useGroq ? "El modo Tsundere necesita el secreto APY_GROQ en Cloudflare." : useSkull ? "Nino necesita el secreto GEMINI_SKULL_API_KEY en Cloudflare." : "El modo Yotsuba necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
+    const apiKey = useIchika ? env.ICHUKA_APY : useGroq ? env.APY_GROQ : useSkull ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+    if (!apiKey) return json({ok:false,error:useIchika ? "Ichika necesita el secreto ICHUKA_APY en Cloudflare." : useGroq ? "El modo Tsundere necesita el secreto APY_GROQ en Cloudflare." : useSkull ? "Nino necesita el secreto GEMINI_SKULL_API_KEY en Cloudflare." : "El modo Yotsuba necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
 
     let messages = [];
     if (typeof body.message === "string" && body.message.trim()) {
