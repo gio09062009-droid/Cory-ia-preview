@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100b19">
+  <meta name="description" content="Nakano AI: las cinco hermanas Nakano, con chat y personajes virtuales.">
+  <title>Nakano AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{color-scheme:dark;--bg:#100b19;--panel:rgba(18,13,29,.78);--panel-strong:rgba(15,10,25,.94);--line:rgba(220,190,255,.17);--text:#fff8ff;--muted:#c8b9d1;--accent:#c38cff;--accent2:#f0b2d5;--user:#7546a8;--shadow:0 18px 60px rgba(0,0,0,.35)}
+    [data-theme="light"]{color-scheme:light;--bg:#f6effb;--panel:rgba(255,250,255,.78);--panel-strong:rgba(255,250,255,.96);--line:rgba(92,53,118,.18);--text:#281b32;--muted:#6d5d78;--accent:#8050b2;--accent2:#c16b9c;--user:#8d62b9;--shadow:0 18px 50px rgba(53,30,70,.15)}
+    #characterBackground{position:fixed;inset:0;z-index:-2;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/Nino-nakanofoto.jpg") center center/cover no-repeat;transition:opacity .6s ease}body[data-character="nino"] #characterBackground{opacity:1}body[data-character="yotsuba"] #characterBackground{opacity:1;background-image:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/IMG-20261229-WA0056.jpg")}body[data-character="ichika"] #characterBackground{opacity:1;background-image:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/Ichika.jpg")}body[data-character="miku"] #characterBackground{opacity:1;background-image:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("https://raw.githubusercontent.com/gio09062009-droid/Modelos-/main/Mikufondo.jpg")}.avatar-panel{transition:opacity .6s ease,transform .6s ease}.avatar-panel.switching{opacity:0;transform:scale(.985)}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;isolation:isolate}
+    body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(12,8,19,.15),rgba(12,8,19,.52) 48%,rgba(12,8,19,.88)),url("assets/file_0000000063e88212bc6dd4e89c310c31.png") center 20%/cover no-repeat,radial-gradient(ellipse at 50% 20%,#463054,#100b19 72%);transform:scale(1.01)}
+    body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(9,6,15,.48),transparent 70%)}
+    [data-theme="light"] body:before{filter:brightness(1.08);background-image:linear-gradient(180deg,rgba(255,249,255,.18),rgba(35,20,48,.38) 55%,rgba(25,15,34,.65)),url("assets/file_0000000063e88212bc6dd4e89c310c31.png"),radial-gradient(ellipse at 50% 20%,#f1dff8,#bda4d0)}
+    button,input{font:inherit}button{color:inherit;cursor:pointer}.app{height:var(--app-height,100%);max-width:980px;margin:auto;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:12px}
+    header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;flex-shrink:0}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#b77ce8,#f1afd2);display:grid;place-items:center;color:#251331;font-size:22px;box-shadow:0 8px 25px #a36bd455}.brand h1{font-size:17px;margin:0;letter-spacing:.3px}.status{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#68d69b;box-shadow:0 0 10px #68d69b}
+    .icon-btn{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);width:44px;height:44px;border-radius:15px;font-size:20px;display:grid;place-items:center}.icon-btn:active,.send:active{transform:scale(.96)}
+    .menu-wrap{position:relative}.menu{position:absolute;right:0;top:52px;width:210px;background:var(--panel-strong);border:1px solid var(--line);border-radius:16px;padding:7px;box-shadow:var(--shadow);backdrop-filter:blur(18px);z-index:10}.menu[hidden]{display:none}.menu button{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;font-size:14px}.menu button:hover{background:var(--panel)}
+    .sister-nav{display:flex;gap:7px;overflow-x:auto;flex-shrink:0;padding:0 1px 5px;scrollbar-width:thin}.sister-button{flex:1 0 112px;min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);padding:9px 10px;text-align:left;display:flex;flex-direction:column;gap:3px}.sister-button strong{font-size:12px;white-space:nowrap}.sister-button small{font-size:10px;color:var(--muted)}.sister-button.active{border-color:var(--accent);background:rgba(195,140,255,.16)}.sister-button.soon{opacity:.72}.sister-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .avatar-panel{position:relative;flex:0 0 clamp(150px,32%,280px);min-height:150px;overflow:hidden;border:0;border-radius:22px;background:transparent;box-shadow:none;backdrop-filter:none}.avatar-panel canvas{display:block;width:100%;height:100%;touch-action:pan-y}.avatar-status{position:absolute;left:12px;bottom:9px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(10,7,16,.62);color:#fff;font-size:10px;pointer-events:none}.avatar-credit{position:absolute;right:10px;bottom:9px;color:rgba(255,255,255,.75);font-size:9px;text-shadow:0 1px 4px #000;pointer-events:none}.chat{flex:1;min-height:130px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(17px);box-shadow:var(--shadow);overflow:hidden}
+    .chat-top{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.chat-title{font-weight:700;font-size:14px}.chat-sub{font-size:12px;color:var(--muted);margin-top:3px}.chat-actions{display:flex;gap:7px}.small-btn{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:11px;padding:8px 10px;font-size:12px;min-height:38px}
+    .messages{flex:1;min-height:0;overflow-y:auto;padding:18px 14px 22px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}.welcome{margin:auto;max-width:340px;text-align:center;padding:20px 14px;color:var(--text)}.welcome .spark{font-size:34px}.welcome h2{font-size:21px;margin:10px 0 7px}.welcome p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+    .msg{max-width:min(84%,620px);display:flex;flex-direction:column;gap:5px;animation:appear .18s ease-out}.msg.user{align-self:flex-end;align-items:flex-end}.msg.cory{align-self:flex-start;align-items:flex-start}.bubble{padding:11px 14px;border-radius:17px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:linear-gradient(135deg,#7950a7,#68418f);color:white;border-bottom-right-radius:5px}.cory .bubble{background:var(--panel-strong);border:1px solid var(--line);border-bottom-left-radius:5px}.meta{font-size:10px;color:var(--muted);padding:0 5px}.typing{display:flex;gap:4px;padding:15px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce .9s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+    .composer{padding:12px;border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:8px;background:rgba(10,7,16,.15)}.composer textarea{resize:none;flex:1;min-height:46px;max-height:120px;border-radius:15px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text);padding:13px 14px;outline:none;font-size:14px;line-height:1.35}.composer textarea:focus{border-color:var(--accent)}.send{height:46px;min-width:48px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#24152d;font-size:20px;font-weight:800}.send:disabled{opacity:.45;cursor:not-allowed}.mic-btn{height:46px;min-width:46px;border:1px solid var(--line);border-radius:15px;background:var(--panel-strong);color:var(--text);font-size:19px}.mic-btn.listening{border-color:#ef7777;background:rgba(210,65,85,.2);box-shadow:0 0 0 3px rgba(230,90,110,.12)}
+    .bottom{display:flex;justify-content:center;gap:9px;flex-shrink:0;padding-bottom:4px}.pill{font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 11px;backdrop-filter:blur(10px)}
+    .toast{position:fixed;left:50%;bottom:calc(85px + env(safe-area-inset-bottom));transform:translate(-50%,15px);opacity:0;pointer-events:none;background:var(--panel-strong);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px;z-index:20;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:20px;z-index:30}.modal[hidden]{display:none}.modal-card{width:min(100%,390px);background:var(--panel-strong);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.modal-card h2{margin:0 0 9px;font-size:18px}.modal-card p{color:var(--muted);font-size:13px;line-height:1.55}.modal-card button{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);margin-top:7px}.archive-list{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto;margin:14px 0}.archive-item{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left!important;margin:0!important}.archive-item span{min-width:0}.archive-item strong{display:block;font-size:13px}.archive-item small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.archive-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:12px}
+    @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes bounce{to{transform:translateY(-4px);opacity:.5}}
+    @media(min-width:760px){.app{padding:18px 22px}.avatar-panel{flex-basis:36%;max-height:340px}.chat{max-height:none}.messages{padding:22px 24px}.composer{padding:15px}.bubble{font-size:15px}.app{gap:14px}}
+    @media(max-width:430px){.app{padding-left:9px;padding-right:9px;gap:8px}.avatar-panel{flex-basis:clamp(145px,30%,245px);min-height:145px;border-radius:19px}.chat{border-radius:20px}.chat-top{padding:12px}.messages{padding:14px 10px}.composer{padding:9px}.bottom{gap:5px}.pill{font-size:10px;padding:6px 9px}.small-btn{padding:7px 8px}}
+    @media(max-height:560px){.app{gap:5px}.avatar-panel{flex-basis:105px;min-height:105px}.chat{min-height:115px}.chat-top{padding:7px 10px}.composer{padding:6px}.bottom{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div id="characterBackground" aria-hidden="true"></div>
+  <main class="app">
+    <header>
+      <div class="brand"><div class="brand-mark">✦</div><div><h1>Nakano AI</h1><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Conectando...</span></div></div></div>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="menuButton" aria-label="Abrir menú" aria-expanded="false">⋮</button>
+        <nav class="menu" id="menu" hidden>
+          <button id="yotsubaButton">Yotsuba Nakano 💚</button>
+          <button id="skullButton">Nino Nakano 💜</button>
+          <button id="detailsButton">ⓘ　Detalles de Nakano AI</button>
+          <button id="themeButton">☀️　Cambiar a modo claro</button>
+          <button id="audioMenuButton">🔊　Voz: activada</button>
+          <button id="historyButton">🕘　Historial de conversaciones</button>
+          <button id="clearButton">⌫　Borrar conversación</button>
+        </nav>
+      </div>
+    </header>
+    <nav class="sister-nav" aria-label="Elegir hermana">
+      <button class="sister-button" data-sister="ichika" disabled><strong>Ichika 🩷</strong><small id="ichikaAvailability">Preparando IA…</small></button>
+      <button class="sister-button" data-sister="nino"><strong>Nino 💜</strong><small>Disponible</small></button>
+      <button class="sister-button soon" data-sister="miku"><strong>Miku 💙</strong><small>Disponible pronto</small></button>
+      <button class="sister-button" data-sister="yotsuba"><strong>Yotsuba 💚</strong><small>Disponible</small></button>
+      <button class="sister-button soon" data-sister="itsuki"><strong>Itsuki ❤️</strong><small>Disponible pronto</small></button>
+    </nav>
+    <div id="sisterNotice" class="pill" role="status" hidden></div>
+    <section class="avatar-panel" aria-label="Avatar 2.5D de las hermanas Nakano"><canvas id="coryAvatar" aria-label="Avatar animado de Nakano AI"></canvas><span class="avatar-status" id="avatarStatus">Preparando avatar...</span><span class="avatar-credit">Avatar creado con IA · LivLiv</span></section>
+    <section class="chat" aria-label="Conversación con las hermanas Nakano">
+      <div class="chat-top"><div><div class="chat-title" id="chatTitle">Chat privado con Yotsuba Nakano</div><div class="chat-sub" id="chatSub">Tu compañera dulce, alegre y siempre dispuesta a ayudarte.</div></div><div class="chat-actions"><button class="small-btn" id="audioButton" aria-label="Activar o desactivar voz">🔊 Voz</button><button class="small-btn" id="floatButton" title="Función futura" disabled>▣ Flotante</button></div></div>
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome"><div class="spark">✦</div><h2>Hola...</h2><p>Me alegra verte por aquí. Podemos hablar tranquilamente; no hace falta tener un tema preparado.</p></div>
+      </div>
+      <form class="composer" id="chatForm"><textarea id="messageInput" rows="1" maxlength="12000" aria-label="Escribe tu mensaje" placeholder="Escribile algo a Yotsuba..."></textarea><button class="mic-btn" id="micButton" type="button" aria-label="Dictar mensaje" title="Hablar con Nakano AI">🎙️</button><button class="send" id="sendButton" aria-label="Enviar mensaje">➤</button></form>
+    </section>
+    <div class="bottom"><span class="pill" id="notificationPill">🔔 Notificaciones apagadas</span><button class="pill" id="notificationButton">Activar 15 min</button><span class="pill">Nakano AI · v1.0</span></div>
+  </main>
+  <section class="modal" id="livlivNotice" hidden role="dialog" aria-modal="true" aria-labelledby="livlivNoticeTitle"><div class="modal-card"><h2 id="livlivNoticeTitle">Bienvenido a Nakano AI</h2><p>¡Antes de comenzar, queremos contarte algo!</p><p>Nakano AI utiliza personajes virtuales 2.5D desarrollados con tecnología de LivLiv para ofrecer una experiencia más interactiva.</p><p><strong>Sobre el personaje</strong></p><p>• El avatar puede mostrar expresiones y movimientos.<br>• Puede sincronizar los movimientos de su boca con la voz.<br>• El personaje y sus reacciones dependen de la hermana seleccionada.<br>• El avatar puede permanecer visible mientras escribís, incluso cuando aparece el teclado.</p><p><strong>Privacidad y funcionamiento</strong></p><p>Las expresiones del personaje son animaciones digitales. No representan emociones reales ni implican que el avatar pueda verte o escucharte, salvo que alguna función específica solicite y tenga habilitado ese permiso.</p><p>El uso del personaje está sujeto a las condiciones y autorizaciones de su creador. El personaje fue generado con IA mediante tecnología de LivLiv.</p><p>Al continuar, confirmás que leíste y comprendiste este aviso.</p><button id="acceptLivlivNotice">De acuerdo, entrar a Nakano AI</button></div></section>
+  <div class="toast" id="toast" role="status"></div>
+  <section class="modal" id="historyModal" hidden role="dialog" aria-modal="true" aria-labelledby="historyTitle"><div class="modal-card"><h2 id="historyTitle">🕘 Historial de conversaciones</h2><p>Conversaciones guardadas automáticamente por día en este dispositivo.</p><div class="archive-list" id="archiveList"></div><button id="closeHistory">Cerrar</button></div></section>
+  <section class="modal" id="detailsModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal-card"><h2 id="detailsTitle">Sobre Nakano AI</h2><p>Las hermanas disponibles actualmente son Yotsuba Nakano, Nino Nakano y Miku Nakano. Ichika tiene una IA independiente mediante una clave propia de Gemini y su avatar 2.5D integrado. Miku cuenta con IA independiente y sus archivos de modelo y fondo están conectados desde el repositorio público de recursos; la carga del avatar todavía debe comprobarse en el navegador. Itsuki sigue pendiente. Cada hermana guarda su propio historial local. En temas serios, todos responden con empatía y respeto.</p><p><strong>Funciones disponibles:</strong> chat con IA, cambio de personalidad, historial local, tema claro/oscuro y lectura de respuestas si el navegador admite voz.</p><p><strong>Voz:</strong> se conserva el servicio de voz actual. La voz propia de Nino todavía queda pendiente de elegir y probar.</p><p><strong>Avatar 2.5D:</strong> El avatar activo se mueve, parpadea y muestra las expresiones y acciones disponibles en su modelo. La voz puede sincronizarse con su boca. El personaje fue generado con IA mediante tecnología de LivLiv.</p><p><strong>En desarrollo:</strong> modo flotante real y notificaciones fiables en segundo plano.</p><button id="closeDetails">Entendido</button></div></section>
+  <script type="module">
+    import { Player } from "https://cdn.jsdelivr.net/npm/@livliv-dev/player@0.7.2/dist/index.js";
+    import { createSpeech } from "https://cdn.jsdelivr.net/npm/@livliv-dev/player@0.7.2/dist/voice.js";
+    const API_URL = "https://f8512a64-cory-ai-api.gio09062009.workers.dev";
+    const CORY_TTS_URL = "https://katia-elevenlabs-tts.gio09062009.workers.dev/cory-tts";
+    const STORAGE_KEY = "cory_ai_chat_v1";
+    const YOTSUBA_STORAGE_KEY = "nakano_yotsuba_chat_v1";
+    const NINO_STORAGE_KEY = "nakano_nino_chat_v1";
+    const ICHIKA_STORAGE_KEY = "nakano_ichika_chat_v1";
+    const MIKU_STORAGE_KEY = "nakano_miku_chat_v1";
+    const ICHIKA_MODEL_PATH = "./assets/Ichika_modelo.livliv";
+    const MIKU_MODEL_PATH = "https://raw.githubusercontent.com/gio09062009-droid/Modelos-/main/miku_modelo.livliv"; // Modelo alojado en el repositorio público Modelos-.
+    const CORY_MODEL_PATH = "./assets/livliv/1215-1074c5.livliv";
+    const YOTSUBA_MODEL_PATH = "./assets/livliv/Yotsuba-Nakano.livliv";
+    const NINO_MODEL_PATH = "./assets/Nino-Nakano.livliv";
+    function modelPathForMode(mode){return mode==="miku"?MIKU_MODEL_PATH:mode==="ichika"?ICHIKA_MODEL_PATH:mode==="yotsuba"?YOTSUBA_MODEL_PATH:mode==="skull"?NINO_MODEL_PATH:CORY_MODEL_PATH;}
+    const ARCHIVE_KEY = "cory_ai_archives_v1";
+    const DAY_KEY = "cory_ai_active_day_v1";
+    const THEME_KEY = "cory_ai_theme_v1";
+    const AUDIO_KEY = "cory_ai_audio_v1";
+    const $ = (id) => document.getElementById(id);
+    const messagesEl = $("messages");
+    let history = [];
+    let busy = false;
+    const MODE_KEY = "cory_ai_personality_v1";
+    const savedMode = localStorage.getItem(MODE_KEY);
+    let personalityMode = ["skull","yotsuba","ichika","miku"].includes(savedMode) ? savedMode : "yotsuba";
+    let ichikaApiConfigured = false;
+    let mikuApiConfigured = false;
+    let voiceEnabled = localStorage.getItem(AUDIO_KEY) !== "false";
+    let notificationsUntil = 0;
+    let notificationTimer = null;
+    let avatarPlayer = null;
+    let avatarSpeech = null;
+    let avatarDriver = null;
+    let avatarMood = { kind: "neutral", elapsed: 99, duration: 1 };
+
+    function toast(message,duration=2600){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),duration)}
+    function setStatus(ok,text){$("statusDot").style.background=ok?"#68d69b":"#e8a45b";$("statusText").textContent=text}
+    function activeHistoryKey(){return personalityMode==="miku"?MIKU_STORAGE_KEY:personalityMode==="ichika"?ICHIKA_STORAGE_KEY:personalityMode==="yotsuba"?YOTSUBA_STORAGE_KEY:NINO_STORAGE_KEY;}
+    function setCharacterBackground(){document.body.dataset.character=personalityMode==="miku"?"miku":personalityMode==="ichika"?"ichika":personalityMode==="yotsuba"?"yotsuba":personalityMode==="skull"?"nino":"cory";}
+    async function initAvatar(){
+      const status=$("avatarStatus");
+      try{
+        if(!Player.isSupported())throw new Error("Este navegador no admite WebGL2.");
+        const initialModelPath=modelPathForMode(personalityMode);
+        if(!initialModelPath){$("coryAvatar").style.visibility="hidden";status.textContent="Modelo 2.5D de Ichika pendiente";status.style.color="#f0b2d5";return;}
+        avatarPlayer=new Player($("coryAvatar"),{lang:"es",maxFrameRate:30,maxPixelRatio:2});
+        const model=await avatarPlayer.load(initialModelPath);
+        avatarSpeech=createSpeech(avatarPlayer);
+        avatarDriver=avatarPlayer.use({update(frame){
+          const m=avatarMood;
+          const poses={
+            happy:{browL:.48,browR:.48,eyeL:.96,eyeR:.96,gazeX:0,gazeY:0,tilt:0,smile:.92,mouth:.06,vowel:0},
+            surprised:{browL:.9,browR:.9,eyeL:1,eyeR:1,gazeX:0,gazeY:0,tilt:-3,smile:0,mouth:.78,vowel:-1},
+            shy:{browL:.48,browR:.22,eyeL:.72,eyeR:.72,gazeX:.72,gazeY:-.12,tilt:11,smile:.42,mouth:.08,vowel:.15},
+            sad:{browL:-.62,browR:-.62,eyeL:.58,eyeR:.58,gazeX:-.18,gazeY:-.62,tilt:-9,smile:0,mouth:.12,vowel:-.2},
+            angry:{browL:-.9,browR:-.9,eyeL:.62,eyeR:.62,gazeX:0,gazeY:0,tilt:-4,smile:0,mouth:.1,vowel:0},
+            curious:{browL:.78,browR:.18,eyeL:.9,eyeR:.9,gazeX:.58,gazeY:.08,tilt:10,smile:.16,mouth:.13,vowel:0},
+            neutral:null
+          };
+          const pose=poses[m.kind]||poses.neutral;
+          m.elapsed+=Math.max(0,Number(frame.dt)||0);
+          if(!pose)return;
+          const fade=Math.max(0,Math.min(1,(m.duration-m.elapsed)/.9));
+          const blend=(key,target)=>{const current=Number(frame.params[key]);frame.params[key]=(Number.isFinite(current)?current:target)+(target-(Number.isFinite(current)?current:target))*fade;};
+          blend("browLY",pose.browL);
+          blend("browRY",pose.browR);
+          blend("eyeLOpen",pose.eyeL);
+          blend("eyeROpen",pose.eyeR);
+          blend("eyeBallX",pose.gazeX);
+          blend("eyeBallY",pose.gazeY);
+          blend("angleZ",pose.tilt);
+          blend("smile",pose.smile);
+          blend("mouthOpen",pose.mouth);
+          blend("vowel",pose.vowel);
+        }});
+        setCharacterBackground();
+        status.textContent=personalityMode==="miku"?"Miku Nakano 2.5D · En línea":personalityMode==="ichika"?"Ichika Nakano 2.5D · En línea":personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Nino Nakano 2.5D · En línea";
+        status.style.color="#b8ffd4";
+        applyAvatarPersonality();
+        console.info("Nakano AI LivLiv model loaded",model.name,model.expressions?.map(e=>e.id));
+      }catch(error){
+        status.textContent="Avatar no disponible · "+(error.message||"Error al cargar");
+        status.style.color="#ffd0a8";
+        console.warn("LivLiv avatar could not load",error);
+      }
+    }
+    function setAvatarExpression(kind,duration=4.8){
+      if(!avatarPlayer?.model)return;
+      avatarMood={kind,elapsed:0,duration};
+      avatarPlayer.setExpression(kind==="happy"&&avatarPlayer.expressions?.some(e=>e.id==="smile")?"smile":null);
+    }
+    function applyAvatarPersonality(){
+      const kind=personalityMode==="skull"||personalityMode==="tsundere"?"shy":"happy";
+      setAvatarExpression(kind,5.2);
+    }
+    function reactAvatar(text){
+      if(!avatarPlayer?.model)return;
+      const value=String(text||"").toLowerCase();
+      let kind="happy",action="nod";
+      if(/trist|mal día|problema|preocup|difícil|llor|cansad|solo|perd[ií]/.test(value)){kind="sad";action="tilt";}
+      else if(/jaj|😂|🤣|sorpresa|no puede ser|incre[ií]ble|enserio|¿qué|que\?/.test(value)){kind="surprised";action="hop";}
+      else if(/hola|buenas|buenos días|buenas noches|graci|genial|buenísimo|perfect|me encanta|qué lindo/.test(value)){kind="happy";action="nod";}
+      else if(/[?¿]|cómo|por qué|cual|cuál/.test(value)){kind="curious";action="tilt";}
+      else if(personalityMode==="tsundere"){kind="shy";action="shy";}
+      else if(personalityMode==="skull"){kind="shy";action="shy";}
+      if(personalityMode==="tsundere"&&kind==="happy")kind="shy";
+      if(personalityMode==="skull"&&kind==="happy")kind="shy";
+      setAvatarExpression(kind,4.8);
+      try{avatarPlayer.act(action);}catch{}
+    }
+    function showLivLivNotice(){const key="cory_ai_livliv_notice_v1";if(localStorage.getItem(key)==="accepted")return;$("livlivNotice").hidden=false;$("acceptLivlivNotice").addEventListener("click",()=>{localStorage.setItem(key,"accepted");$("livlivNotice").hidden=true})}
+    function syncAppHeight(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",height+"px")}
+    window.visualViewport?.addEventListener("resize",syncAppHeight);window.addEventListener("resize",syncAppHeight);syncAppHeight();
+    function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);$("themeButton").textContent=theme==="dark"?"☀️　Cambiar a modo claro":"🌙　Cambiar a modo oscuro";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#100b19":"#f6effb"}
+    function updatePersonalityUI(){const nino=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";const ichika=personalityMode==="ichika";const miku=personalityMode==="miku";const name=miku?"Miku":ichika?"Ichika":yotsuba?"Yotsuba":"Nino";$("skullButton").textContent=nino?"✓　Nino Nakano activa":"Nino Nakano 💜";$("chatTitle").textContent="Chat privado con "+name+" Nakano";$("chatSub").textContent=miku?"Miku Nakano · Reservada, sensible y apasionada por la historia":ichika?"Ichika Nakano · Actriz, madura y bromista":yotsuba?"Yotsuba Nakano · Deredere":"Nino Nakano · Personalidad original del anime";document.title="Nakano AI · "+name+" Nakano";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano 💚";$("messageInput").placeholder="Escribile algo a "+name+"...";document.querySelectorAll(".sister-button").forEach(button=>{const active=(button.dataset.sister==="nino"&&nino)||(button.dataset.sister==="yotsuba"&&yotsuba)||(button.dataset.sister==="ichika"&&ichika)||(button.dataset.sister==="miku"&&miku);button.classList.toggle("active",active);if(button.dataset.sister==="miku")button.querySelector("small").textContent=mikuApiConfigured?(active?"Seleccionada":"IA lista · avatar disponible"):"API pendiente";else if(button.dataset.sister!=="ichika")button.querySelector("small").textContent=button.dataset.sister==="nino"||button.dataset.sister==="yotsuba"?(active?"Seleccionada":"Disponible"):"Disponible pronto";});$("coryAvatar").style.visibility="visible";setCharacterBackground();applyAvatarPersonality();}
+    async function switchMode(nextMode){
+      if(!["skull","yotsuba","ichika","miku"].includes(nextMode)||nextMode===personalityMode)return;
+      if(nextMode==="ichika"&&!ichikaApiConfigured){toast("Ichika todavía necesita su API Key en Cloudflare.");return;}
+      if(nextMode==="miku"&&!mikuApiConfigured){toast("Miku todavía necesita su API en Cloudflare.");return;}
+      saveHistory();const previousMode=personalityMode;personalityMode=nextMode;localStorage.setItem(MODE_KEY,personalityMode);
+      try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");if(!Array.isArray(history))history=[];}catch{history=[];}
+      renderHistory();updatePersonalityUI();
+      const wanted=modelPathForMode(personalityMode);const current=modelPathForMode(previousMode);
+      if(wanted!==current){const panel=document.querySelector(".avatar-panel");panel.classList.add("switching");await new Promise(resolve=>setTimeout(resolve,300));
+        if(!wanted){$("coryAvatar").style.visibility="hidden";$("avatarStatus").textContent=personalityMode==="miku"?"Modelo 2.5D de Miku pendiente":"Modelo 2.5D pendiente";$("avatarStatus").style.color="#f0b2d5";}
+        else if(avatarPlayer){try{const model=await avatarPlayer.load(wanted);avatarSpeech=createSpeech(avatarPlayer);avatarMood={kind:"happy",elapsed:0,duration:5};$("avatarStatus").textContent=personalityMode==="miku"?"Miku Nakano 2.5D · En línea":personalityMode==="ichika"?"Ichika Nakano 2.5D · En línea":personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Nino Nakano 2.5D · En línea";$("avatarStatus").style.color="#b8ffd4";console.info("Character model loaded",model.name);}
+          catch(error){personalityMode=previousMode;localStorage.setItem(MODE_KEY,personalityMode);try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");}catch{history=[];}renderHistory();updatePersonalityUI();toast("No se pudo cargar el modelo. Se conservó el personaje anterior.");console.error(error);}}
+        else{await initAvatar();}
+        panel.classList.remove("switching");}
+      closeMenu();toast(personalityMode==="miku"?"Miku Nakano activada":personalityMode==="yotsuba"?"Yotsuba Nakano activada":personalityMode==="ichika"?"Ichika Nakano activada":"Nino Nakano activada");
+    }
+    function closeMenu(){$("menu").hidden=true;$("menuButton").setAttribute("aria-expanded","false")}
+    function openMenu(){const hidden=$("menu").hidden;$("menu").hidden=!hidden;$("menuButton").setAttribute("aria-expanded",String(hidden))}
+    function localDayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+    function readArchives(){try{const value=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||"[]");return Array.isArray(value)?value:[]}catch{return []}}
+    function saveArchives(items){try{localStorage.setItem(ARCHIVE_KEY,JSON.stringify(items.slice(-120)))}catch{toast("No se pudo guardar el historial. El almacenamiento del navegador podría estar lleno.")}}
+    function archiveConversation(date,messages){if(!Array.isArray(messages)||!messages.length)return;const items=readArchives();const index=items.findIndex(item=>item.date===date);const entry={date,title:"Conversación del "+date,messages:messages};if(index>=0)items[index]=entry;else items.push(entry);items.sort((a,b)=>a.date.localeCompare(b.date));saveArchives(items)}
+    function rolloverDay(){const today=localDayKey();const previousDay=localStorage.getItem(DAY_KEY);if(!previousDay){localStorage.setItem(DAY_KEY,today);return false}if(previousDay===today)return false;let previous=[];try{previous=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{}archiveConversation(previousDay,previous);history=[];localStorage.setItem(STORAGE_KEY,"[]");localStorage.setItem(DAY_KEY,today);return true}
+    function scheduleDailyReset(){const now=new Date();const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,2);setTimeout(()=>{const changed=rolloverDay();if(changed){history=[];renderHistory();toast("🌅 Nuevo día: empezamos una conversación nueva. La anterior está en Historial.")}scheduleDailyReset()},Math.max(1000,next-now))}
+    function renderArchiveList(){const list=$("archiveList");const items=readArchives().sort((a,b)=>b.date.localeCompare(a.date));list.innerHTML="";if(!items.length){list.innerHTML='<div class="archive-empty">Todavía no hay conversaciones anteriores guardadas.</div>';return}items.forEach(item=>{const button=document.createElement("button");button.className="archive-item";const info=document.createElement("span");const title=document.createElement("strong");title.textContent=item.title||("Conversación del "+item.date);const detail=document.createElement("small");detail.textContent=(item.messages?.length||0)+" mensajes · "+item.date;info.append(title,detail);const arrow=document.createElement("span");arrow.textContent="Abrir →";button.append(info,arrow);button.addEventListener("click",()=>{if(!Array.isArray(item.messages))return;history=item.messages.slice();saveHistory();renderHistory();$("historyModal").hidden=true;toast("Conversación del "+item.date+" recuperada.")});list.append(button)})}
+    function openHistory(){renderArchiveList();$("historyModal").hidden=false;closeMenu() }
+    function saveHistory(){try{localStorage.setItem(activeHistoryKey(),JSON.stringify(history.slice(-60)))}catch(e){toast("No se pudo guardar el historial en este dispositivo.")}}
+    function addMessage(role,text,save=true){$("welcome")?.remove();const wrap=document.createElement("div");wrap.className="msg "+(role==="user"?"user":"cory");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;const meta=document.createElement("div");meta.className="meta";meta.textContent=role==="user"?"Tú":personalityMode==="miku"?"Miku":personalityMode==="ichika"?"Ichika":personalityMode==="yotsuba"?"Yotsuba":"Nino";wrap.append(bubble,meta);messagesEl.appendChild(wrap);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role:role==="user"?"user":"model",content:text});saveHistory()}return wrap}
+    function renderHistory(){messagesEl.innerHTML="";if(!history.length){const welcome=personalityMode==="miku"?'<div class="welcome" id="welcome"><div class="spark">✦</div><h2>Hola...</h2><p>Me alegra verte por aquí. Podemos hablar tranquilamente; no hace falta tener un tema preparado.</p></div>':'<div class="welcome" id="welcome"><div class="spark">✦</div><h2>¡Holaaa! ¿Cómo estás?</h2><p>Qué bueno verte por aquí. Podemos charlar un rato.</p></div>';messagesEl.innerHTML=welcome;return}history.forEach(m=>addMessage(m.role==="user"?"user":"model",m.content,false))}
+    function showTyping(){const el=document.createElement("div");el.className="msg cory";el.id="typing";el.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div><div class="meta">'+(personalityMode==="miku"?"Miku":personalityMode==="ichika"?"Ichika":personalityMode==="yotsuba"?"Yotsuba":"Nino")+' está pensando...</div>';messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight}
+    function extractReply(data){if(typeof data==="string")return data;return data?.reply||data?.response||data?.text||data?.message||data?.output_text||data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||data?.choices?.[0]?.message?.content||data?.result?.text||""}
+    async function sendMessage(text){if(busy||!text.trim())return;try{avatarSpeech?.unlock()}catch{}reactAvatar(text);busy=true;$("sendButton").disabled=true;addMessage("user",text);showTyping();try{const messages=history.slice(-20).map(m=>({role:m.role==="assistant"?"model":m.role,content:m.content}));const response=await fetch(API_URL+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,mode:personalityMode})});const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("La API devolvió una respuesta que no es JSON.")}if(!response.ok)throw new Error(data.error||data.message||("Error HTTP "+response.status));const reply=extractReply(data);if(!reply)throw new Error("La API respondió, pero no encontré el texto de Nakano AI.");$("typing")?.remove();addMessage("model",reply);reactAvatar(reply);if(voiceEnabled)speak(reply);notifyIncoming(reply)}catch(error){$("typing")?.remove();addMessage("model","¡Tch! No pude conectar con mi cerebro ahora mismo. Revisá tu conexión e intentá de nuevo. ("+error.message+")");}finally{busy=false;$("sendButton").disabled=false;$("messageInput").focus()}}
+    let currentAudio=null;let currentAudioUrl=null;
+    async function speak(text){if(!voiceEnabled)return;try{if(avatarSpeech)avatarSpeech.stop();if(currentAudio){currentAudio.pause();currentAudio=null}if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}const spokenText=String(text||"").trim().slice(0,900);if(!spokenText)return;const response=await fetch(CORY_TTS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:spokenText,mode:personalityMode})});if(!response.ok){let detail="HTTP "+response.status;try{const data=await response.json();detail=data.error||detail}catch{}throw new Error(detail)}const audioBlob=await response.blob();if(!audioBlob.size)throw new Error("El audio llegó vacío.");if(!voiceEnabled)return;if(avatarSpeech){await avatarSpeech.say(audioBlob)}else{currentAudioUrl=URL.createObjectURL(audioBlob);currentAudio=new Audio(currentAudioUrl);currentAudio.onended=()=>{if(currentAudioUrl)URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null;currentAudio=null};await currentAudio.play()}}catch(error){console.warn("[Nakano AI] Falló la generación de voz; el chat seguirá funcionando:",error)}}
+    function setAudio(enabled){voiceEnabled=enabled;localStorage.setItem(AUDIO_KEY,String(enabled));$("audioButton").textContent=enabled?"🔊 Voz":"🔇 Voz";$("audioMenuButton").textContent=enabled?"🔊　Voz: activada":"🔇　Voz: desactivada";if(!enabled&&avatarSpeech)avatarSpeech.stop();if(!enabled&&currentAudio){currentAudio.pause();currentAudio=null}if(!enabled&&currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}}
+    const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+    let speechRecognition=null;
+    let micListening=false;
+    function setMicListening(active){
+      micListening=active;
+      const button=$("micButton");
+      button.classList.toggle("listening",active);
+      button.textContent=active?"⏹️":"🎙️";
+      button.setAttribute("aria-label",active?"Detener dictado":"Dictar mensaje");
+      button.title=active?"Detener dictado":"Hablar con Nakano AI";
+    }
+    function initSpeechInput(){
+      const button=$("micButton");
+      if(!SpeechRecognitionAPI){
+        button.addEventListener("click",()=>toast("Tu navegador no admite dictado por voz. Probá con un navegador compatible."));
+        return;
+      }
+      speechRecognition=new SpeechRecognitionAPI();
+      speechRecognition.lang="es-PY";
+      speechRecognition.continuous=false;
+      speechRecognition.interimResults=false;
+      speechRecognition.maxAlternatives=1;
+      speechRecognition.onresult=(event)=>{
+        let transcript="";
+        for(let i=event.resultIndex;i<event.results.length;i++){
+          if(event.results[i].isFinal)transcript+=event.results[i][0].transcript;
+        }
+        if(transcript.trim()){
+          const input=$("messageInput");
+          const prefix=input.value.trim()?input.value.trim()+" ":"";
+          input.value=prefix+transcript.trim();
+          input.dispatchEvent(new Event("input",{bubbles:true}));
+          input.focus();
+          toast("Voz convertida a texto. Revisalo y enviá cuando quieras.");
+        }
+      };
+      speechRecognition.onerror=(event)=>{
+        const messages={
+          "not-allowed":"No se concedió permiso para usar el micrófono.",
+          "service-not-allowed":"El navegador bloqueó el reconocimiento de voz.",
+          "no-speech":"No se detectó voz. Intentá de nuevo.",
+          "audio-capture":"No se encontró un micrófono disponible."
+        };
+        toast(messages[event.error]||"No se pudo reconocer la voz: "+event.error);
+      };
+      speechRecognition.onend=()=>setMicListening(false);
+      button.addEventListener("click",()=>{
+        if(micListening){speechRecognition.stop();setMicListening(false);return;}
+        try{speechRecognition.start();setMicListening(true);}
+        catch(error){setMicListening(false);toast("No se pudo iniciar el micrófono. Esperá un momento e intentá otra vez.");}
+      });
+    }
+    async function checkApi(){try{const r=await fetch(API_URL+"/health",{cache:"no-store"});const d=await r.json();ichikaApiConfigured=Boolean(r.ok&&d.ok&&d.ichikaConfigured);mikuApiConfigured=Boolean(r.ok&&d.ok&&d.mikuConfigured);const mikuButton=document.querySelector('[data-sister="miku"]');mikuButton.disabled=!mikuApiConfigured;mikuButton.classList.toggle("soon",!mikuApiConfigured);mikuButton.querySelector("small").textContent=mikuApiConfigured?"IA lista · avatar disponible":"API pendiente";const button=document.querySelector('[data-sister="ichika"]');button.disabled=!ichikaApiConfigured;button.querySelector("small").textContent=ichikaApiConfigured?"IA lista · avatar disponible":"API pendiente";if(personalityMode==="miku"&&!mikuApiConfigured){personalityMode="yotsuba";localStorage.setItem(MODE_KEY,personalityMode);history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");renderHistory();updatePersonalityUI();await initAvatar();}if(personalityMode==="ichika"&&!ichikaApiConfigured){personalityMode="yotsuba";localStorage.setItem(MODE_KEY,personalityMode);history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");renderHistory();updatePersonalityUI();await initAvatar();}setStatus(r.ok&&d.ok,r.ok&&d.ok?(d.ttsConfigured?"Nakano AI conectada · voz lista":"Nakano AI conectada · voz pendiente"):"API no disponible");}catch{ichikaApiConfigured=false;mikuApiConfigured=false;const mikuButton=document.querySelector('[data-sister="miku"]');mikuButton.disabled=true;mikuButton.querySelector("small").textContent="API pendiente";const button=document.querySelector('[data-sister="ichika"]');button.disabled=true;button.querySelector("small").textContent="API pendiente";setStatus(false,"Sin conexión con Nakano AI")}}
+    async function enableNotifications(){if(!("Notification"in window)){toast("Tu navegador no admite notificaciones.");return}const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;if(permission!=="granted"){toast("No se concedió permiso para notificaciones.");return}notificationsUntil=Date.now()+15*60*1000;$("notificationPill").textContent="🔔 Activas · 15 min";$("notificationButton").textContent="Desactivar";clearTimeout(notificationTimer);notificationTimer=setTimeout(disableNotifications,15*60*1000);toast("Notificaciones activadas durante 15 minutos.")}
+    function disableNotifications(){notificationsUntil=0;clearTimeout(notificationTimer);$("notificationPill").textContent="🔔 Notificaciones apagadas";$("notificationButton").textContent="Activar 15 min";toast("Notificaciones desactivadas.")}
+    function notifyIncoming(text){if(notificationsUntil>Date.now()&&document.hidden&&"Notification"in window&&Notification.permission==="granted"){new Notification(personalityMode==="miku"?"Miku Nakano":personalityMode==="ichika"?"Ichika Nakano":personalityMode==="yotsuba"?"Yotsuba Nakano":personalityMode==="skull"?"Nino Nakano":"Nakano AI",{body:text.slice(0,120)})}}
+    document.querySelectorAll(".sister-button").forEach(button=>button.addEventListener("click",()=>{const sister=button.dataset.sister;if(sister==="nino")switchMode("skull");else if(sister==="yotsuba")switchMode("yotsuba");else if(sister==="ichika")switchMode("ichika");else if(sister==="miku")switchMode("miku");else{const notice=$("sisterNotice");notice.hidden=false;notice.textContent=button.querySelector("strong").textContent.replace(/[🩷💙❤️]/g,"").trim()+" · Disponible pronto";toast(notice.textContent,3500);}}));
+    $("menuButton").addEventListener("click",openMenu);document.addEventListener("click",e=>{if(!$("menu").contains(e.target)&&e.target!==$("menuButton"))closeMenu()});
+    
+    $("yotsubaButton").addEventListener("click",()=>switchMode("yotsuba"));
+    $("skullButton").addEventListener("click",()=>switchMode("skull"));
+    
+    $("themeButton").addEventListener("click",()=>{setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");closeMenu()});
+    $("detailsButton").addEventListener("click",()=>{$("detailsModal").hidden=false;closeMenu()});$("closeDetails").addEventListener("click",()=>$("detailsModal").hidden=true);$("detailsModal").addEventListener("click",e=>{if(e.target===$("detailsModal"))$("detailsModal").hidden=true});
+    $("audioButton").addEventListener("click",()=>setAudio(!voiceEnabled));initSpeechInput();$("audioMenuButton").addEventListener("click",()=>{setAudio(!voiceEnabled);closeMenu()});
+    $("historyButton").addEventListener("click",openHistory);$("closeHistory").addEventListener("click",()=>$("historyModal").hidden=true);$("historyModal").addEventListener("click",e=>{if(e.target===$("historyModal"))$("historyModal").hidden=true});
+    $("clearButton").addEventListener("click",()=>{if(confirm("¿Borrar la conversación de hoy? Las conversaciones archivadas no se eliminarán.")){history=[];saveHistory();renderHistory();toast("Conversación de hoy borrada.")}closeMenu()});
+    $("notificationButton").addEventListener("click",()=>notificationsUntil>Date.now()?disableNotifications():enableNotifications());
+    $("floatButton").addEventListener("click",()=>toast("El modo flotante todavía está en desarrollo."));
+    $("chatForm").addEventListener("submit",e=>{e.preventDefault();const text=$("messageInput").value.trim();if(!text)return;$("messageInput").value="";$("messageInput").style.height="auto";sendMessage(text)});
+    $("messageInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px"});
+    $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
+    setTheme(localStorage.getItem(THEME_KEY)||"dark");updatePersonalityUI();setAudio(voiceEnabled);rolloverDay();try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}renderHistory();scheduleDailyReset();showLivLivNotice();initAvatar();checkApi();setInterval(checkApi,60000);
+    if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  </script>
+</body>
+</html>
