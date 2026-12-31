@@ -35,3 +35,16 @@ La rama principal es `main`. En GitHub:
 - El modo flotante está reservado para una futura versión.
 - Las notificaciones solo funcionan mientras el navegador mantiene la página activa; el sistema puede suspenderlas.
 - La voz depende de las voces que ofrezca el dispositivo.
+
+
+## Ichika Nakano — integración preparada
+
+La rama `feat/ichika-integration` prepara a Ichika como un modo independiente:
+- Prompt de personalidad propio en `worker.js`.
+- Clave exclusiva de servidor: `ICHIKA_GEMINI_API_KEY`.
+- Modelo opcional configurable: `ICHIKA_GEMINI_MODEL` (si se omite, usa `GEMINI_MODEL` o el modelo predeterminado del Worker).
+- Historial local separado: `nakano_ichika_chat_v1`.
+- Los endpoints de chat y visión reconocen el modo `ichika`.
+- El botón se habilita cuando `/health` confirma que la clave está configurada.
+
+**Pendiente antes de publicar:** añadir el secreto `ICHIKA_GEMINI_API_KEY` en Cloudflare, elegir/configurar un nombre de modelo válido y subir el archivo LivLiv de Ichika. La voz propia también se configura por separado. No se debe guardar ninguna API Key en el repositorio.
