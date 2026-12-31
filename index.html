@@ -10,7 +10,7 @@
   <style>
     :root{color-scheme:dark;--bg:#100b19;--panel:rgba(18,13,29,.78);--panel-strong:rgba(15,10,25,.94);--line:rgba(220,190,255,.17);--text:#fff8ff;--muted:#c8b9d1;--accent:#c38cff;--accent2:#f0b2d5;--user:#7546a8;--shadow:0 18px 60px rgba(0,0,0,.35)}
     [data-theme="light"]{color-scheme:light;--bg:#f6effb;--panel:rgba(255,250,255,.78);--panel-strong:rgba(255,250,255,.96);--line:rgba(92,53,118,.18);--text:#281b32;--muted:#6d5d78;--accent:#8050b2;--accent2:#c16b9c;--user:#8d62b9;--shadow:0 18px 50px rgba(53,30,70,.15)}
-    #characterBackground{position:fixed;inset:0;z-index:-2;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/Nino-nakanofoto.jpg") center center/cover no-repeat;transition:opacity .6s ease}body[data-character="nino"] #characterBackground{opacity:1}body[data-character="yotsuba"] #characterBackground{opacity:1;background-image:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/IMG-20261229-WA0056.jpg")}.avatar-panel{transition:opacity .6s ease,transform .6s ease}.avatar-panel.switching{opacity:0;transform:scale(.985)}
+    #characterBackground{position:fixed;inset:0;z-index:-2;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/Nino-nakanofoto.jpg") center center/cover no-repeat;transition:opacity .6s ease}body[data-character="nino"] #characterBackground{opacity:1}body[data-character="yotsuba"] #characterBackground{opacity:1;background-image:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/IMG-20261229-WA0056.jpg")}body[data-character="ichika"] #characterBackground{opacity:1;background-image:linear-gradient(180deg,rgba(12,8,19,.12),rgba(12,8,19,.48) 48%,rgba(12,8,19,.86)),url("assets/Ichika.jpg")}.avatar-panel{transition:opacity .6s ease,transform .6s ease}.avatar-panel.switching{opacity:0;transform:scale(.985)}
     *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;isolation:isolate}
     body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(12,8,19,.15),rgba(12,8,19,.52) 48%,rgba(12,8,19,.88)),url("assets/file_0000000063e88212bc6dd4e89c310c31.png") center 20%/cover no-repeat,radial-gradient(ellipse at 50% 20%,#463054,#100b19 72%);transform:scale(1.01)}
     body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(9,6,15,.48),transparent 70%)}
@@ -84,7 +84,7 @@
     const YOTSUBA_STORAGE_KEY = "nakano_yotsuba_chat_v1";
     const NINO_STORAGE_KEY = "nakano_nino_chat_v1";
     const ICHIKA_STORAGE_KEY = "nakano_ichika_chat_v1";
-    const ICHIKA_MODEL_PATH = null; // Se activará cuando se suba el archivo LivLiv de Ichika.
+    const ICHIKA_MODEL_PATH = "./assets/Ichika_modelo.livliv";
     const CORY_MODEL_PATH = "./assets/livliv/1215-1074c5.livliv";
     const YOTSUBA_MODEL_PATH = "./assets/livliv/Yotsuba-Nakano.livliv";
     const NINO_MODEL_PATH = "./assets/Nino-Nakano.livliv";
@@ -150,7 +150,7 @@
           blend("vowel",pose.vowel);
         }});
         setCharacterBackground();
-        status.textContent=personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Nino Nakano 2.5D · En línea";
+        status.textContent=personalityMode==="ichika"?"Ichika Nakano 2.5D · En línea":personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Nino Nakano 2.5D · En línea";
         status.style.color="#b8ffd4";
         applyAvatarPersonality();
         console.info("Nakano AI LivLiv model loaded",model.name,model.expressions?.map(e=>e.id));
@@ -188,7 +188,7 @@
     function syncAppHeight(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",height+"px")}
     window.visualViewport?.addEventListener("resize",syncAppHeight);window.addEventListener("resize",syncAppHeight);syncAppHeight();
     function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);$("themeButton").textContent=theme==="dark"?"☀️　Cambiar a modo claro":"🌙　Cambiar a modo oscuro";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#100b19":"#f6effb"}
-    function updatePersonalityUI(){const nino=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";const ichika=personalityMode==="ichika";const name=ichika?"Ichika":yotsuba?"Yotsuba":"Nino";$("skullButton").textContent=nino?"✓　Nino Nakano activa":"Nino Nakano 💜";$("chatTitle").textContent="Chat privado con "+name+" Nakano";$("chatSub").textContent=ichika?"Ichika Nakano · Actriz, madura y bromista":yotsuba?"Yotsuba Nakano · Deredere":"Nino Nakano · Personalidad original del anime";document.title="Nakano AI · "+name+" Nakano";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano 💚";$("messageInput").placeholder="Escribile algo a "+name+"...";document.querySelectorAll(".sister-button").forEach(button=>{const active=(button.dataset.sister==="nino"&&nino)||(button.dataset.sister==="yotsuba"&&yotsuba)||(button.dataset.sister==="ichika"&&ichika);button.classList.toggle("active",active);if(button.dataset.sister!=="ichika")button.querySelector("small").textContent=button.dataset.sister==="nino"||button.dataset.sister==="yotsuba"?(active?"Seleccionada":"Disponible"):"Disponible pronto";});$("coryAvatar").style.visibility=ichika?"hidden":"visible";if(ichika)$("avatarStatus").textContent="Modelo 2.5D de Ichika pendiente";setCharacterBackground();applyAvatarPersonality();}
+    function updatePersonalityUI(){const nino=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";const ichika=personalityMode==="ichika";const name=ichika?"Ichika":yotsuba?"Yotsuba":"Nino";$("skullButton").textContent=nino?"✓　Nino Nakano activa":"Nino Nakano 💜";$("chatTitle").textContent="Chat privado con "+name+" Nakano";$("chatSub").textContent=ichika?"Ichika Nakano · Actriz, madura y bromista":yotsuba?"Yotsuba Nakano · Deredere":"Nino Nakano · Personalidad original del anime";document.title="Nakano AI · "+name+" Nakano";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano 💚";$("messageInput").placeholder="Escribile algo a "+name+"...";document.querySelectorAll(".sister-button").forEach(button=>{const active=(button.dataset.sister==="nino"&&nino)||(button.dataset.sister==="yotsuba"&&yotsuba)||(button.dataset.sister==="ichika"&&ichika);button.classList.toggle("active",active);if(button.dataset.sister!=="ichika")button.querySelector("small").textContent=button.dataset.sister==="nino"||button.dataset.sister==="yotsuba"?(active?"Seleccionada":"Disponible"):"Disponible pronto";});$("coryAvatar").style.visibility="visible";setCharacterBackground();applyAvatarPersonality();}
     async function switchMode(nextMode){
       if(!["skull","yotsuba","ichika"].includes(nextMode)||nextMode===personalityMode)return;
       if(nextMode==="ichika"&&!ichikaApiConfigured){toast("Ichika todavía necesita su API Key en Cloudflare.");return;}
@@ -198,7 +198,7 @@
       const wanted=modelPathForMode(personalityMode);const current=modelPathForMode(previousMode);
       if(wanted!==current){const panel=document.querySelector(".avatar-panel");panel.classList.add("switching");await new Promise(resolve=>setTimeout(resolve,300));
         if(!wanted){$("coryAvatar").style.visibility="hidden";$("avatarStatus").textContent="Modelo 2.5D de Ichika pendiente";$("avatarStatus").style.color="#f0b2d5";}
-        else if(avatarPlayer){try{const model=await avatarPlayer.load(wanted);avatarSpeech=createSpeech(avatarPlayer);avatarMood={kind:"happy",elapsed:0,duration:5};$("avatarStatus").textContent=personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Nino Nakano 2.5D · En línea";$("avatarStatus").style.color="#b8ffd4";console.info("Character model loaded",model.name);}
+        else if(avatarPlayer){try{const model=await avatarPlayer.load(wanted);avatarSpeech=createSpeech(avatarPlayer);avatarMood={kind:"happy",elapsed:0,duration:5};$("avatarStatus").textContent=personalityMode==="ichika"?"Ichika Nakano 2.5D · En línea":personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Nino Nakano 2.5D · En línea";$("avatarStatus").style.color="#b8ffd4";console.info("Character model loaded",model.name);}
           catch(error){personalityMode=previousMode;localStorage.setItem(MODE_KEY,personalityMode);try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");}catch{history=[];}renderHistory();updatePersonalityUI();toast("No se pudo cargar el modelo. Se conservó el personaje anterior.");console.error(error);}}
         else{await initAvatar();}
         panel.classList.remove("switching");}
