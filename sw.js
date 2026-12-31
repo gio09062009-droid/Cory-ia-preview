@@ -1,4 +1,4 @@
-const CACHE_NAME = "nakano-ai-five-sisters-v5";
+const CACHE_NAME = "nakano-ai-five-sisters-v6";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./assets/file_0000000063e88212bc6dd4e89c310c31.png", "./assets/IMG-20261229-WA0056.jpg", "./assets/Nino-nakanofoto.jpg", "./assets/Nino-Nakano.livliv", "./assets/livliv/1215-1074c5.livliv", "./assets/livliv/Yotsuba-Nakano.livliv"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
