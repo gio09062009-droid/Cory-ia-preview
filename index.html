@@ -18,7 +18,7 @@
     button,input{font:inherit}button{color:inherit;cursor:pointer}.app{height:var(--app-height,100%);max-width:980px;margin:auto;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:12px}
     header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;flex-shrink:0}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#b77ce8,#f1afd2);display:grid;place-items:center;color:#251331;font-size:22px;box-shadow:0 8px 25px #a36bd455}.brand h1{font-size:17px;margin:0;letter-spacing:.3px}.status{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#68d69b;box-shadow:0 0 10px #68d69b}
     .icon-btn{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);width:44px;height:44px;border-radius:15px;font-size:20px;display:grid;place-items:center}.icon-btn:active,.send:active{transform:scale(.96)}
-    .menu-wrap{position:relative}.menu{position:absolute;right:0;top:52px;width:210px;background:var(--panel-strong);border:1px solid var(--line);border-radius:16px;padding:7px;box-shadow:var(--shadow);backdrop-filter:blur(18px);z-index:10}.menu[hidden]{display:none}.menu button{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;font-size:14px}.menu button:hover{background:var(--panel)}
+    .menu-wrap{position:relative}.menu{position:absolute;right:0;top:52px;width:min(270px,calc(100vw - 28px));max-height:calc(100dvh - 90px);overflow-y:auto;background:var(--panel-strong);border:1px solid var(--line);border-radius:16px;padding:7px;box-shadow:var(--shadow);backdrop-filter:blur(18px);z-index:10}.menu[hidden]{display:none}.menu button{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;font-size:14px}.menu button:hover{background:var(--panel)}.menu .sister-button{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;padding:11px 12px;border:0;border-radius:10px;background:transparent;text-align:left}.menu .sister-button strong{font-size:14px;white-space:nowrap}.menu .sister-button small{font-size:11px;white-space:nowrap;color:var(--muted)}.menu .sister-button.active{border-color:var(--accent);background:rgba(195,140,255,.16)}.menu .sister-button:disabled{opacity:.48;cursor:not-allowed}.menu-heading{padding:8px 12px 5px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
     .sister-nav{display:flex;gap:7px;overflow-x:auto;flex-shrink:0;padding:0 1px 5px;scrollbar-width:thin}.sister-button{flex:1 0 112px;min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);padding:9px 10px;text-align:left;display:flex;flex-direction:column;gap:3px}.sister-button strong{font-size:12px;white-space:nowrap}.sister-button small{font-size:10px;color:var(--muted)}.sister-button.active{border-color:var(--accent);background:rgba(195,140,255,.16)}.sister-button.soon{opacity:.72}.sister-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .avatar-panel{position:relative;flex:0 0 clamp(150px,32%,280px);min-height:150px;overflow:hidden;border:0;border-radius:22px;background:transparent;box-shadow:none;backdrop-filter:none}.avatar-panel canvas{display:block;width:100%;height:100%;touch-action:pan-y}.avatar-status{position:absolute;left:12px;bottom:9px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(10,7,16,.62);color:#fff;font-size:10px;pointer-events:none}.avatar-credit{position:absolute;right:10px;bottom:9px;color:rgba(255,255,255,.75);font-size:9px;text-shadow:0 1px 4px #000;pointer-events:none}.chat{flex:1;min-height:130px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(17px);box-shadow:var(--shadow);overflow:hidden}
     .chat-top{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.chat-title{font-weight:700;font-size:14px}.chat-sub{font-size:12px;color:var(--muted);margin-top:3px}.chat-actions{display:flex;gap:7px}.small-btn{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:11px;padding:8px 10px;font-size:12px;min-height:38px}
@@ -82,8 +82,12 @@
       <div class="menu-wrap">
         <button class="icon-btn" id="menuButton" aria-label="Abrir menú" aria-expanded="false">⋮</button>
         <nav class="menu" id="menu" hidden>
-          <button id="yotsubaButton">Yotsuba Nakano 💚</button>
-          <button id="skullButton">Nino Nakano 💜</button>
+          <div class="menu-heading">Elegir una hermana</div>
+          <button class="sister-button" id="ichikaMenuButton" data-sister="ichika" disabled><strong>Ichika Nakano 🩷</strong><small>Comprobando IA…</small></button>
+          <button class="sister-button" id="skullButton" data-sister="nino"><strong>Nino Nakano 💜</strong><small>Disponible</small></button>
+          <button class="sister-button" id="mikuMenuButton" data-sister="miku" disabled><strong>Miku Nakano 💙</strong><small>Comprobando IA…</small></button>
+          <button class="sister-button" id="yotsubaButton" data-sister="yotsuba"><strong>Yotsuba Nakano 💚</strong><small>Disponible</small></button>
+          <button class="sister-button" id="itsukiMenuButton" data-sister="itsuki" disabled><strong>Itsuki Nakano ❤️</strong><small>En desarrollo</small></button>
           <button id="detailsButton">ⓘ　Detalles de Nakano AI</button>
           <button id="themeButton">☀️　Cambiar a modo claro</button>
           <button id="audioMenuButton">🔊　Voz: activada</button>
@@ -92,13 +96,6 @@
         </nav>
       </div>
     </header>
-    <nav class="sister-nav" aria-label="Elegir hermana">
-      <button class="sister-button" data-sister="ichika" disabled><strong>Ichika 🩷</strong><small id="ichikaAvailability">Preparando IA…</small></button>
-      <button class="sister-button" data-sister="nino"><strong>Nino 💜</strong><small>Disponible</small></button>
-      <button class="sister-button soon" data-sister="miku"><strong>Miku 💙</strong><small>Disponible pronto</small></button>
-      <button class="sister-button" data-sister="yotsuba"><strong>Yotsuba 💚</strong><small>Disponible</small></button>
-      <button class="sister-button soon" data-sister="itsuki"><strong>Itsuki ❤️</strong><small>Disponible pronto</small></button>
-    </nav>
     <div id="sisterNotice" class="pill" role="status" hidden></div>
     <section class="avatar-panel" aria-label="Avatar 2.5D de las hermanas Nakano"><canvas id="coryAvatar" aria-label="Avatar animado de Nakano AI"></canvas><span class="avatar-status" id="avatarStatus">Preparando avatar...</span><span class="avatar-credit">Avatar creado con IA · LivLiv</span></section>
     <section class="chat" aria-label="Conversación con las hermanas Nakano">
@@ -134,6 +131,7 @@
     const DAY_KEY = "cory_ai_active_day_v1";
     const THEME_KEY = "cory_ai_theme_v1";
     const AUDIO_KEY = "cory_ai_audio_v1";
+    const SWITCH_COOLDOWN_KEY = "nakano_ai_switch_cooldown_until_v1";
     const $ = (id) => document.getElementById(id);
     const messagesEl = $("messages");
     let history = [];
@@ -141,6 +139,7 @@
     const MODE_KEY = "cory_ai_personality_v1";
     const savedMode = localStorage.getItem(MODE_KEY);
     let personalityMode = ["skull","yotsuba","ichika","miku"].includes(savedMode) ? savedMode : "yotsuba";
+    let switchCooldownUntil = Number(localStorage.getItem(SWITCH_COOLDOWN_KEY)) || 0;
     let ichikaApiConfigured = false;
     let mikuApiConfigured = false;
     let voiceEnabled = localStorage.getItem(AUDIO_KEY) !== "false";
@@ -231,21 +230,50 @@
     function syncAppHeight(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",height+"px")}
     window.visualViewport?.addEventListener("resize",syncAppHeight);window.addEventListener("resize",syncAppHeight);syncAppHeight();
     function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);$("themeButton").textContent=theme==="dark"?"☀️　Cambiar a modo claro":"🌙　Cambiar a modo oscuro";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#100b19":"#f6effb"}
-    function updatePersonalityUI(){const nino=personalityMode==="skull";const yotsuba=personalityMode==="yotsuba";const ichika=personalityMode==="ichika";const miku=personalityMode==="miku";const name=miku?"Miku":ichika?"Ichika":yotsuba?"Yotsuba":"Nino";$("skullButton").textContent=nino?"✓　Nino Nakano activa":"Nino Nakano 💜";$("chatTitle").textContent="Chat privado con "+name+" Nakano";$("chatSub").textContent=miku?"Miku Nakano · Reservada, sensible y apasionada por la historia":ichika?"Ichika Nakano · Actriz, madura y bromista":yotsuba?"Yotsuba Nakano · Deredere":"Nino Nakano · Personalidad original del anime";document.title="Nakano AI · "+name+" Nakano";$("yotsubaButton").textContent=yotsuba?"✓　Yotsuba Nakano activa":"Yotsuba Nakano 💚";$("messageInput").placeholder="Escribile algo a "+name+"...";document.querySelectorAll(".sister-button").forEach(button=>{const active=(button.dataset.sister==="nino"&&nino)||(button.dataset.sister==="yotsuba"&&yotsuba)||(button.dataset.sister==="ichika"&&ichika)||(button.dataset.sister==="miku"&&miku);button.classList.toggle("active",active);if(button.dataset.sister==="miku")button.querySelector("small").textContent=mikuApiConfigured?(active?"Seleccionada":"IA lista · avatar disponible"):"API pendiente";else if(button.dataset.sister!=="ichika")button.querySelector("small").textContent=button.dataset.sister==="nino"||button.dataset.sister==="yotsuba"?(active?"Seleccionada":"Disponible"):"Disponible pronto";});$("coryAvatar").style.visibility="visible";setCharacterBackground();applyAvatarPersonality();}
+    function updatePersonalityUI(){
+      const nino=personalityMode==="skull",yotsuba=personalityMode==="yotsuba",ichika=personalityMode==="ichika",miku=personalityMode==="miku";
+      const name=miku?"Miku":ichika?"Ichika":yotsuba?"Yotsuba":"Nino";
+      $("chatTitle").textContent="Chat privado con "+name+" Nakano";
+      $("chatSub").textContent=miku?"Miku Nakano · Reservada, sensible y apasionada por la historia":ichika?"Ichika Nakano · Actriz, madura y bromista":yotsuba?"Yotsuba Nakano · Deredere":"Nino Nakano · Personalidad original del anime";
+      document.title="Nakano AI · "+name+" Nakano";
+      $("messageInput").placeholder="Escribile algo a "+name+"...";
+      $("coryAvatar").style.visibility="visible";setCharacterBackground();applyAvatarPersonality();refreshSwitchCooldownUI();
+    }
+    function activeSister(sister){return (sister==="nino"&&personalityMode==="skull")||(sister==="yotsuba"&&personalityMode==="yotsuba")||(sister==="ichika"&&personalityMode==="ichika")||(sister==="miku"&&personalityMode==="miku");}
+    function sisterReady(sister){return sister==="nino"||sister==="yotsuba"||(sister==="ichika"&&ichikaApiConfigured)||(sister==="miku"&&mikuApiConfigured);}
+    function formatSwitchTime(ms){const seconds=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
+    function refreshSwitchCooldownUI(){
+      const remaining=Math.max(0,switchCooldownUntil-Date.now());
+      if(!remaining&&switchCooldownUntil){switchCooldownUntil=0;localStorage.removeItem(SWITCH_COOLDOWN_KEY);}
+      document.querySelectorAll(".sister-button").forEach(button=>{
+        const sister=button.dataset.sister,active=activeSister(sister),ready=sisterReady(sister);
+        button.disabled=!ready||(!active&&remaining>0);
+        const status=button.querySelector("small");
+        if(active)status.textContent="Seleccionada";
+        else if(!ready)status.textContent=sister==="itsuki"?"En desarrollo":"API pendiente";
+        else if(remaining>0)status.textContent="Disponible en "+formatSwitchTime(remaining);
+        else status.textContent="Disponible";
+      });
+    }
+    setInterval(refreshSwitchCooldownUI,1000);
     async function switchMode(nextMode){
       if(!["skull","yotsuba","ichika","miku"].includes(nextMode)||nextMode===personalityMode)return;
+      const remaining=switchCooldownUntil-Date.now();
+      if(remaining>0){toast("Podés cambiar de hermana en "+formatSwitchTime(remaining)+".");return;}
       if(nextMode==="ichika"&&!ichikaApiConfigured){toast("Ichika todavía necesita su API Key en Cloudflare.");return;}
       if(nextMode==="miku"&&!mikuApiConfigured){toast("Miku todavía necesita su API en Cloudflare.");return;}
       saveHistory();const previousMode=personalityMode;personalityMode=nextMode;localStorage.setItem(MODE_KEY,personalityMode);
       try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");if(!Array.isArray(history))history=[];}catch{history=[];}
       renderHistory();updatePersonalityUI();
-      const wanted=modelPathForMode(personalityMode);const current=modelPathForMode(previousMode);
+      const wanted=modelPathForMode(personalityMode);const current=modelPathForMode(previousMode);let switchSucceeded=true;
       if(wanted!==current){const panel=document.querySelector(".avatar-panel");panel.classList.add("switching");await new Promise(resolve=>setTimeout(resolve,300));
         if(!wanted){$("coryAvatar").style.visibility="hidden";$("avatarStatus").textContent=personalityMode==="miku"?"Modelo 2.5D de Miku pendiente":"Modelo 2.5D pendiente";$("avatarStatus").style.color="#f0b2d5";}
         else if(avatarPlayer){try{const model=await avatarPlayer.load(wanted);avatarSpeech=createSpeech(avatarPlayer);avatarMood={kind:"happy",elapsed:0,duration:5};$("avatarStatus").textContent=personalityMode==="miku"?"Miku Nakano 2.5D · En línea":personalityMode==="ichika"?"Ichika Nakano 2.5D · En línea":personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Nino Nakano 2.5D · En línea";$("avatarStatus").style.color="#b8ffd4";console.info("Character model loaded",model.name);}
-          catch(error){personalityMode=previousMode;localStorage.setItem(MODE_KEY,personalityMode);try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");}catch{history=[];}renderHistory();updatePersonalityUI();toast("No se pudo cargar el modelo. Se conservó el personaje anterior.");console.error(error);}}
+          catch(error){switchSucceeded=false;personalityMode=previousMode;localStorage.setItem(MODE_KEY,personalityMode);try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");}catch{history=[];}renderHistory();updatePersonalityUI();toast("No se pudo cargar el modelo. Se conservó el personaje anterior.");console.error(error);}}
         else{await initAvatar();}
         panel.classList.remove("switching");}
+      if(!switchSucceeded){closeMenu();return;}
+      switchCooldownUntil=Date.now()+5*60*1000;localStorage.setItem(SWITCH_COOLDOWN_KEY,String(switchCooldownUntil));refreshSwitchCooldownUI();
       closeMenu();toast(personalityMode==="miku"?"Miku Nakano activada":personalityMode==="yotsuba"?"Yotsuba Nakano activada":personalityMode==="ichika"?"Ichika Nakano activada":"Nino Nakano activada");
     }
     function closeMenu(){$("menu").hidden=true;$("menuButton").setAttribute("aria-expanded","false")}
@@ -323,11 +351,8 @@
     async function enableNotifications(){if(!("Notification"in window)){toast("Tu navegador no admite notificaciones.");return}const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;if(permission!=="granted"){toast("No se concedió permiso para notificaciones.");return}notificationsUntil=Date.now()+15*60*1000;$("notificationPill").textContent="🔔 Activas · 15 min";$("notificationButton").textContent="Desactivar";clearTimeout(notificationTimer);notificationTimer=setTimeout(disableNotifications,15*60*1000);toast("Notificaciones activadas durante 15 minutos.")}
     function disableNotifications(){notificationsUntil=0;clearTimeout(notificationTimer);$("notificationPill").textContent="🔔 Notificaciones apagadas";$("notificationButton").textContent="Activar 15 min";toast("Notificaciones desactivadas.")}
     function notifyIncoming(text){if(notificationsUntil>Date.now()&&document.hidden&&"Notification"in window&&Notification.permission==="granted"){new Notification(personalityMode==="miku"?"Miku Nakano":personalityMode==="ichika"?"Ichika Nakano":personalityMode==="yotsuba"?"Yotsuba Nakano":personalityMode==="skull"?"Nino Nakano":"Nakano AI",{body:text.slice(0,120)})}}
-    document.querySelectorAll(".sister-button").forEach(button=>button.addEventListener("click",()=>{const sister=button.dataset.sister;if(sister==="nino")switchMode("skull");else if(sister==="yotsuba")switchMode("yotsuba");else if(sister==="ichika")switchMode("ichika");else if(sister==="miku")switchMode("miku");else{const notice=$("sisterNotice");notice.hidden=false;notice.textContent=button.querySelector("strong").textContent.replace(/[🩷💙❤️]/g,"").trim()+" · Disponible pronto";toast(notice.textContent,3500);}}));
+    document.querySelectorAll(".sister-button").forEach(button=>button.addEventListener("click",()=>{const sister=button.dataset.sister;if(sister==="nino")switchMode("skull");else if(sister==="yotsuba")switchMode("yotsuba");else if(sister==="ichika")switchMode("ichika");else if(sister==="miku")switchMode("miku");}));
     $("menuButton").addEventListener("click",openMenu);document.addEventListener("click",e=>{if(!$("menu").contains(e.target)&&e.target!==$("menuButton"))closeMenu()});
-    
-    $("yotsubaButton").addEventListener("click",()=>switchMode("yotsuba"));
-    $("skullButton").addEventListener("click",()=>switchMode("skull"));
     
     $("themeButton").addEventListener("click",()=>{setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");closeMenu()});
     $("detailsButton").addEventListener("click",()=>{$("detailsModal").hidden=false;closeMenu()});$("closeDetails").addEventListener("click",()=>$("detailsModal").hidden=true);$("detailsModal").addEventListener("click",e=>{if(e.target===$("detailsModal"))$("detailsModal").hidden=true});
