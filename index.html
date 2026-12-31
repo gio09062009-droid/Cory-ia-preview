@@ -32,13 +32,13 @@
     /* Nakano IA cinematic portrait reveal */
     #nakanoIntro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#f4f3ef;color:#17151a;opacity:1;visibility:visible;transition:opacity .72s cubic-bezier(.22,1,.36,1),visibility .72s}
     #nakanoIntro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-    .nakano-intro-stage{width:min(92vw,760px);height:min(88svh,850px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,30px);position:relative}
-    .nakano-portrait-window{width:min(78vw,560px);height:min(66svh,620px);overflow:hidden;display:grid;place-items:center;clip-path:inset(23% 24% 25% 24% round 12px);animation:nakano-portrait-reveal 1.65s cubic-bezier(.22,1,.36,1) .12s both;position:relative}
-    .nakano-portrait-window:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(20,12,22,.12));pointer-events:none}
-    .nakano-portrait{width:100%;height:100%;object-fit:contain;object-position:center center;transform:scale(1.16);animation:nakano-portrait-scale 1.65s cubic-bezier(.22,1,.36,1) .12s both}
-    @keyframes nakano-portrait-reveal{0%{clip-path:inset(23% 24% 25% 24% round 12px)}100%{clip-path:inset(0 0 0 0 round 2px)}}
+    .nakano-intro-stage{width:100vw;height:100svh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative}
+    .nakano-portrait-window{position:absolute;inset:0;width:100vw;height:100%;min-height:100dvh;overflow:hidden;display:grid;place-items:center;clip-path:none;border:0;border-radius:0;background:#f4f3ef;animation:nakano-portrait-reveal 1.65s cubic-bezier(.22,1,.36,1) .12s both}
+    .nakano-portrait-window:after{content:"";position:absolute;inset:0;background:transparent;pointer-events:none}
+    .nakano-portrait{display:block;width:100vw;height:100%;min-height:100dvh;object-fit:contain;object-position:center center;transform:scale(1.04);animation:nakano-portrait-scale 1.65s cubic-bezier(.22,1,.36,1) .12s both}
+    @keyframes nakano-portrait-reveal{0%{opacity:.15;clip-path:inset(8% 8% 8% 8%)}100%{opacity:1;clip-path:inset(0)}}
     @keyframes nakano-portrait-scale{0%{transform:scale(1.16)}100%{transform:scale(1)}}
-    .nakano-intro-wordmark{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.15vw,17px);padding:4px 4vw 14px;max-width:100%;font-family:Georgia,"Times New Roman",serif;font-size:clamp(35px,7.5vw,82px);font-weight:500;letter-spacing:-.075em;line-height:1;white-space:nowrap;animation:nakano-wordmark-in .9s cubic-bezier(.22,1,.36,1) .65s both}
+    .nakano-intro-wordmark{display:none}
     @keyframes nakano-wordmark-in{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
     .nakano-intro-letter{position:relative;display:inline-block}
     .nakano-intro-space{width:.2em}
@@ -54,7 +54,7 @@
     .nakano-heart.red{--heart:#e56d79;--heart-time:1.28s;--heart-delay:.42s;--heart-x:37px;--heart-y:-42px;--heart-x2:22px;--heart-y2:-20px}
     .nakano-heart.yellow{--heart:#e8bd4f;--heart-time:1.22s;--heart-delay:.5s;--heart-x:-34px;--heart-y:-50px;--heart-x2:-20px;--heart-y2:-25px}
     @keyframes heart-return{0%{opacity:0;transform:translate(-50%,0) scale(.5) rotate(0)}12%{opacity:1}32%{opacity:1;transform:translate(calc(-50% + var(--heart-x)),var(--heart-y)) scale(1.12) rotate(var(--heart-rot))}54%{opacity:1;transform:translate(calc(-50% + var(--heart-x2)),var(--heart-y2)) scale(.94) rotate(calc(var(--heart-rot)*.5))}76%{opacity:1;transform:translate(calc(-50% - 5px),7px) scale(1.12) rotate(-5deg)}88%{opacity:1;transform:translate(calc(-50% + 2px),-3px) scale(.94) rotate(3deg)}100%{opacity:0;transform:translate(-50%,0) scale(.7) rotate(0)}}
-    @media(max-width:560px){.nakano-intro-stage{height:86svh;gap:20px}.nakano-portrait-window{width:88vw;height:58svh}.nakano-intro-wordmark{font-size:clamp(34px,9.5vw,54px);gap:4px;padding:4px 2vw 12px}.nakano-heart.purple{--heart-x:-27px;--heart-y:-46px;--heart-x2:-17px;--heart-y2:-24px}.nakano-heart.green{--heart-x:27px;--heart-y:-43px;--heart-x2:17px;--heart-y2:-21px}}
+    @media(max-width:560px){.nakano-intro-stage{width:100vw;height:100svh;min-height:100dvh;gap:0}.nakano-portrait-window{width:100vw;height:100%;min-height:100dvh}.nakano-portrait{width:100vw;height:100%;min-height:100dvh;object-fit:contain}.nakano-intro-wordmark{display:none}.nakano-heart.purple{--heart-x:-27px;--heart-y:-46px;--heart-x2:-17px;--heart-y2:-24px}.nakano-heart.green{--heart-x:27px;--heart-y:-43px;--heart-x2:17px;--heart-y2:-21px}}
     @media(prefers-reduced-motion:reduce){.nakano-portrait-window,.nakano-portrait,.nakano-intro-wordmark{animation:none;clip-path:none;transform:none;opacity:1}.nakano-heart{animation:none;opacity:1;transform:translate(-50%,0) scale(.85)}#nakanoIntro{transition:none}}
     @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes bounce{to{transform:translateY(-4px);opacity:.5}}
     @media(min-width:760px){.app{padding:18px 22px}.avatar-panel{flex-basis:36%;max-height:340px}.chat{max-height:none}.messages{padding:22px 24px}.composer{padding:15px}.bubble{font-size:15px}.app{gap:14px}}
