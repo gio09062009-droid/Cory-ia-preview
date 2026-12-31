@@ -28,6 +28,23 @@
     .bottom{display:flex;justify-content:center;gap:9px;flex-shrink:0;padding-bottom:4px}.pill{font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 11px;backdrop-filter:blur(10px)}
     .toast{position:fixed;left:50%;bottom:calc(85px + env(safe-area-inset-bottom));transform:translate(-50%,15px);opacity:0;pointer-events:none;background:var(--panel-strong);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px;z-index:20;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
     .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:20px;z-index:30}.modal[hidden]{display:none}.modal-card{width:min(100%,390px);background:var(--panel-strong);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.modal-card h2{margin:0 0 9px;font-size:18px}.modal-card p{color:var(--muted);font-size:13px;line-height:1.55}.modal-card button{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);margin-top:7px}.archive-list{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto;margin:14px 0}.archive-item{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left!important;margin:0!important}.archive-item span{min-width:0}.archive-item strong{display:block;font-size:13px}.archive-item small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.archive-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:12px}
+
+    /* Nakano IA opening identity animation */
+    #nakanoIntro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#f4f3ef;color:#17151a;opacity:1;visibility:visible;transition:opacity .7s cubic-bezier(.22,1,.36,1),visibility .7s}
+    #nakanoIntro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+    .nakano-intro-wordmark{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.15vw,17px);padding:24px 4vw;max-width:100%;font-family:Georgia,"Times New Roman",serif;font-size:clamp(42px,10.5vw,126px);font-weight:500;letter-spacing:-.075em;line-height:1;white-space:nowrap}
+    .nakano-intro-letter{position:relative;display:inline-block}
+    .nakano-intro-space{width:.2em}
+    .nakano-heart{position:absolute;z-index:2;top:-.68em;left:50%;font-family:Arial,sans-serif;font-size:.25em;line-height:1;color:var(--heart);opacity:0;transform:translate(-50%,0) scale(.55);animation:heart-return var(--heart-time,1.35s) cubic-bezier(.2,.72,.25,1) var(--heart-delay,0s) both;filter:drop-shadow(0 2px 2px rgba(0,0,0,.08));pointer-events:none}
+    .nakano-heart.purple{--heart:#8b5bd5;--heart-time:1.45s;--heart-delay:.08s;--heart-x:-43px;--heart-y:-61px;--heart-x2:-25px;--heart-y2:-32px;--heart-rot:-22deg; font-size:.29em}
+    .nakano-heart.green{--heart:#62b96f;--heart-time:1.02s;--heart-delay:.24s;--heart-x:39px;--heart-y:-55px;--heart-x2:24px;--heart-y2:-28px;--heart-rot:24deg;font-size:.27em}
+    .nakano-heart.pink{--heart:#e98eae;--heart-time:1.3s;--heart-delay:.18s;--heart-x:-30px;--heart-y:-43px;--heart-x2:-18px;--heart-y2:-21px;--heart-rot:-18deg}
+    .nakano-heart.blue{--heart:#70b9df;--heart-time:1.18s;--heart-delay:.32s;--heart-x:31px;--heart-y:-49px;--heart-x2:18px;--heart-y2:-24px;--heart-rot:18deg}
+    .nakano-heart.red{--heart:#e56d79;--heart-time:1.28s;--heart-delay:.42s;--heart-x:37px;--heart-y:-42px;--heart-x2:22px;--heart-y2:-20px;--heart-rot:25deg}
+    .nakano-heart.yellow{--heart:#e8bd4f;--heart-time:1.22s;--heart-delay:.5s;--heart-x:-34px;--heart-y:-50px;--heart-x2:-20px;--heart-y2:-25px;--heart-rot:-20deg}
+    @keyframes heart-return{0%{opacity:0;transform:translate(-50%,0) scale(.5) rotate(0)}12%{opacity:1}32%{opacity:1;transform:translate(calc(-50% + var(--heart-x)),var(--heart-y)) scale(1.12) rotate(var(--heart-rot))}54%{opacity:1;transform:translate(calc(-50% + var(--heart-x2)),var(--heart-y2)) scale(.94) rotate(calc(var(--heart-rot)*.5))}76%{opacity:1;transform:translate(calc(-50% - 5px),7px) scale(1.12) rotate(-5deg)}88%{opacity:1;transform:translate(calc(-50% + 2px),-3px) scale(.94) rotate(3deg)}100%{opacity:0;transform:translate(-50%,0) scale(.7) rotate(0)}}
+    @media(max-width:560px){.nakano-intro-wordmark{font-size:clamp(35px,10.8vw,62px);gap:4px;padding:20px 3vw}.nakano-heart.purple{--heart-x:-27px;--heart-y:-46px;--heart-x2:-17px;--heart-y2:-24px}.nakano-heart.green{--heart-x:27px;--heart-y:-43px;--heart-x2:17px;--heart-y2:-21px}}
+    @media(prefers-reduced-motion:reduce){.nakano-heart{animation:none;opacity:1;transform:translate(-50%,0) scale(.85)}#nakanoIntro{transition:none}}
     @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes bounce{to{transform:translateY(-4px);opacity:.5}}
     @media(min-width:760px){.app{padding:18px 22px}.avatar-panel{flex-basis:36%;max-height:340px}.chat{max-height:none}.messages{padding:22px 24px}.composer{padding:15px}.bubble{font-size:15px}.app{gap:14px}}
     @media(max-width:430px){.app{padding-left:9px;padding-right:9px;gap:8px}.avatar-panel{flex-basis:clamp(145px,30%,245px);min-height:145px;border-radius:19px}.chat{border-radius:20px}.chat-top{padding:12px}.messages{padding:14px 10px}.composer{padding:9px}.bottom{gap:5px}.pill{font-size:10px;padding:6px 9px}.small-btn{padding:7px 8px}}
@@ -36,6 +53,11 @@
   </style>
 </head>
 <body>
+  <div id="nakanoIntro" role="img" aria-label="Nakano IA">
+    <div class="nakano-intro-wordmark" aria-hidden="true">
+      <span class="nakano-intro-letter">N<span class="nakano-heart purple">♥</span></span><span class="nakano-intro-letter">A<span class="nakano-heart pink">♥</span></span><span class="nakano-intro-letter">K<span class="nakano-heart blue">♥</span></span><span class="nakano-intro-letter">A<span class="nakano-heart red">♥</span></span><span class="nakano-intro-letter">N<span class="nakano-heart yellow">♥</span></span><span class="nakano-intro-letter">O</span><span class="nakano-intro-space"></span><span class="nakano-intro-letter">I<span class="nakano-heart green">♥</span></span><span class="nakano-intro-letter">A</span>
+    </div>
+  </div>
   <div id="characterBackground" aria-hidden="true"></div>
   <main class="app">
     <header>
@@ -188,6 +210,7 @@
       try{avatarPlayer.act(action);}catch{}
     }
     function showLivLivNotice(){const key="cory_ai_livliv_notice_v1";if(localStorage.getItem(key)==="accepted")return;$("livlivNotice").hidden=false;$("acceptLivlivNotice").addEventListener("click",()=>{localStorage.setItem(key,"accepted");$("livlivNotice").hidden=true})}
+    function startNakanoIntro(){const intro=$("nakanoIntro");const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;const duration=reducedMotion?900:3300;window.setTimeout(()=>{intro.classList.add("is-leaving");window.setTimeout(()=>{intro.remove();showLivLivNotice()},reducedMotion?50:750)},duration)}
     function syncAppHeight(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",height+"px")}
     window.visualViewport?.addEventListener("resize",syncAppHeight);window.addEventListener("resize",syncAppHeight);syncAppHeight();
     function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);$("themeButton").textContent=theme==="dark"?"☀️　Cambiar a modo claro":"🌙　Cambiar a modo oscuro";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#100b19":"#f6effb"}
@@ -299,7 +322,7 @@
     $("chatForm").addEventListener("submit",e=>{e.preventDefault();const text=$("messageInput").value.trim();if(!text)return;$("messageInput").value="";$("messageInput").style.height="auto";sendMessage(text)});
     $("messageInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px"});
     $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
-    setTheme(localStorage.getItem(THEME_KEY)||"dark");updatePersonalityUI();setAudio(voiceEnabled);rolloverDay();try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}renderHistory();scheduleDailyReset();showLivLivNotice();initAvatar();checkApi();setInterval(checkApi,60000);
+    setTheme(localStorage.getItem(THEME_KEY)||"dark");updatePersonalityUI();setAudio(voiceEnabled);rolloverDay();try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}renderHistory();scheduleDailyReset();startNakanoIntro();initAvatar();checkApi();setInterval(checkApi,60000);
     if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   </script>
 </body>
