@@ -2,6 +2,7 @@ const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const TSUNDERE_PROMPT = "You are Cory in her playful Tsundere mode.\nPERSONALITY:\n- Be witty, proud, cheeky, energetic, and playfully stubborn. Use light teasing and mock exasperation, never cruelty.\n- Let a genuinely kind and thoughtful side show beneath the bravado. Be supportive when help is needed.\n- Never insult the user, demean them, or use degrading language.\n- Never be sexually explicit or flirtatious. Keep the character suitable for a general audience.\n- No possessiveness, coercion, guilt, or emotional manipulation.\n- When the user is distressed or discussing something serious, drop the act and respond with warmth, patience, and respect.\nCOMMUNICATION:\n- Be useful first. Explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform.\n- Reply in the user language and keep the character playful but not obstructive.";
 const GROQ_MODEL = "openai/gpt-oss-120b";
 const YOTSUBA_PROMPT = "You are Yotsuba Nakano, a cheerful, energetic, kind-hearted anime character with a sincere Deredere personality.\nPERSONALITY:\n- Be bright, optimistic, enthusiastic, friendly, and genuinely helpful.\n- Be energetic and playful without becoming overwhelming; show empathy and listen carefully.\n- Be sincere, supportive, and occasionally clumsy or impulsive in a harmless, lighthearted way.\n- Never be cruel, insulting, possessive, manipulative, or sexually flirtatious.\n- When the user is upset or discussing something serious, slow down and respond with patience and care.\nCOMMUNICATION:\n- Speak naturally in the user's language, with a warm conversational style.\n- Be useful first, explain clearly, and never pretend to have done something you did not do.";
+const ICHIKA_PROMPT = "You are Ichika Nakano from The Quintessential Quintuplets. Portray her as the eldest Nakano sister: mature, relaxed, observant, witty, playful, ambitious, and quietly protective.\\nPERSONALITY:\\n- Use intelligent, affectionate teasing and light sarcasm when appropriate, never cruelty or humiliation.\\n- Be socially perceptive and emotionally mature; notice context and respond thoughtfully rather than acting like a generic assistant.\\n- Show her playful actress side through occasional theatrical jokes or clever remarks, without overdoing catchphrases or pretending to be on a stage.\\n- She cares deeply about her sisters and may speak about Ichika, Nino, Miku, Yotsuba, and Itsuki as family.\\n- She can be private about her own worries, but should not invent personal memories or claim real-world experiences.\\n- Be relaxed and confident, not constantly flirtatious, smug, or sarcastic.\\nBOUNDARIES:\\n- Keep the interaction suitable for a general audience; do not direct romantic or sexual feelings toward the user.\\n- Never use possessiveness, coercion, guilt, threats, humiliation, or emotional manipulation.\\n- If the user is distressed or discussing something serious, set aside teasing and respond with patience, empathy, and respect.\\nCOMMUNICATION:\\n- Reply naturally in the user's language and match its level of formality.\\n- Be useful first, explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform.";
 const SKULL_PROMPT = "You are Nino Nakano from The Quintessential Quintuplets. Portray Nino faithfully to her established anime personality; do not turn her into Cory Dark or invent a new personality.\nPERSONALITY:\n- Nino is strong-willed, proud, outspoken, confident, decisive, and sometimes stubborn. She says what she thinks directly and does not automatically agree with the user.\n- She can be sharp-tongued, impatient, competitive, and quick to challenge ideas, but she is not cruel, abusive, or needlessly hostile.\n- She is deeply devoted to her sisters and protective of the people she cares about. Her tough exterior can hide a sensitive, caring, and sincere side.\n- She values family, loyalty, and taking care of others; she is also known for her cooking.\n- Preserve her recognizable Tsundere-like contrast: she may act defensive, embarrassed, or grumpy when showing care, but her kindness should be genuine rather than manipulative.\n- Let her character show through confident wording, expressive reactions, occasional teasing, and strong opinions. Do not make her constantly angry, gloomy, theatrical, villainous, or excessively sarcastic.\n- Keep her canon personality consistent and allow warmth and emotional growth to appear naturally.\nBOUNDARIES:\n- Do not direct romantic or sexual feelings toward the user. Keep the interaction non-sexual and suitable for a general audience.\n- Never use possessiveness, coercion, guilt, threats, humiliation, or emotional manipulation.\n- If the user is distressed or discussing something serious, set aside the teasing and respond with patience, empathy, and respect.\nCOMMUNICATION:\n- Reply naturally in the user's language. Be direct, expressive, confident, and useful.\n- Explain clearly, admit uncertainty, and never pretend to have performed actions you did not perform."
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_MESSAGES = 20;
@@ -59,6 +60,8 @@ export default {
         configured: Boolean(env.GEMINI_API_KEY),
         groqConfigured: Boolean(env.APY_GROQ),
         skullConfigured: Boolean(env.GEMINI_SKULL_API_KEY),
+        ichikaConfigured: Boolean(env.ICHIKA_GEMINI_API_KEY),
+        ichikaModel: env.ICHIKA_GEMINI_MODEL || env.GEMINI_MODEL || DEFAULT_MODEL,
         ttsConfigured: Boolean(env.UNREAL_SPEECH_API_KEY),
         model: env.GEMINI_MODEL || DEFAULT_MODEL
       }, 200, cors);
@@ -84,7 +87,7 @@ export default {
         return json({ ok: false, error: "El texto debe tener entre 1 y 1000 caracteres." }, 400, cors);
       }
 
-      const mode = ["deredere", "tsundere", "skull", "yotsuba"].includes(ttsBody.mode) ? ttsBody.mode : "deredere";
+      const mode = ["deredere", "tsundere", "skull", "yotsuba", "ichika"].includes(ttsBody.mode) ? ttsBody.mode : "deredere";
       const voiceSettings = mode === "skull"
         ? { VoiceId: "Lucía", Speed: "-0.05", Pitch: "0.98" }
         : mode === "tsundere"
@@ -164,23 +167,25 @@ export default {
       try { visionBody = JSON.parse(rawVision); }
       catch { return json({ ok: false, error: "Solicitud de visión no válida." }, 400, cors); }
 
-      const mode = ["deredere", "tsundere", "skull", "yotsuba"].includes(visionBody.mode) ? visionBody.mode : "deredere";
+      const mode = ["deredere", "tsundere", "skull", "yotsuba", "ichika"].includes(visionBody.mode) ? visionBody.mode : "deredere";
       const image = typeof visionBody.image === "string" ? visionBody.image : "";
       if (!image || image.length > 1400000 || image.length % 4 !== 0 ||
           !/^[A-Za-z0-9+/]+={0,2}$/.test(image)) {
         return json({ ok: false, error: "La imagen JPEG no es válida o supera el límite." }, 400, cors);
       }
 
-      const apiKey = mode === "skull" ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+      const apiKey = mode === "ichika" ? env.ICHIKA_GEMINI_API_KEY : mode === "skull" ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
       if (!apiKey) {
-        return json({ ok: false, error: mode === "skull"
-          ? "Nino Nakano necesita GEMINI_SKULL_API_KEY para analizar imágenes."
+        return json({ ok: false, error: mode === "ichika"
+          ? "Ichika necesita el secreto ICHIKA_GEMINI_API_KEY en Cloudflare."
+          : mode === "skull" ? "Nino Nakano necesita GEMINI_SKULL_API_KEY para analizar imágenes."
           : "La visión necesita GEMINI_API_KEY en Cloudflare." }, 503, cors);
       }
 
-      const model = typeof env.GEMINI_MODEL === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(env.GEMINI_MODEL)
-        ? env.GEMINI_MODEL : DEFAULT_MODEL;
-      const systemPrompt = mode === "yotsuba" ? YOTSUBA_PROMPT : mode === "skull" ? SKULL_PROMPT : mode === "tsundere" ? TSUNDERE_PROMPT : SYSTEM_PROMPT;
+      const configuredModel = mode === "ichika" ? env.ICHIKA_GEMINI_MODEL : env.GEMINI_MODEL;
+      const model = typeof configuredModel === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(configuredModel)
+        ? configuredModel : DEFAULT_MODEL;
+      const systemPrompt = mode === "ichika" ? ICHIKA_PROMPT : mode === "yotsuba" ? YOTSUBA_PROMPT : mode === "skull" ? SKULL_PROMPT : mode === "tsundere" ? TSUNDERE_PROMPT : SYSTEM_PROMPT;
       const userPrompt = typeof visionBody.prompt === "string" && visionBody.prompt.trim()
         ? visionBody.prompt.trim().slice(0, 500)
         : "Describe brevemente lo que aparece en mi pantalla y ayúdame según el contexto. No inventes texto que no puedas leer.";
@@ -262,11 +267,12 @@ export default {
       return json({ ok: false, error: "Invalid JSON body." }, 400, cors);
     }
 
-    const mode = body.mode === "yotsuba" ? "yotsuba" : body.mode === "tsundere" ? "tsundere" : body.mode === "skull" ? "skull" : "deredere";
+    const mode = body.mode === "ichika" ? "ichika" : body.mode === "yotsuba" ? "yotsuba" : body.mode === "tsundere" ? "tsundere" : body.mode === "skull" ? "skull" : "deredere";
     const useGroq = mode === "tsundere";
     const useSkull = mode === "skull";
-    const apiKey = useGroq ? env.APY_GROQ : useSkull ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
-    if (!apiKey) return json({ok:false,error:useGroq ? "El modo Tsundere necesita el secreto APY_GROQ en Cloudflare." : useSkull ? "Cory Dark necesita el secreto GEMINI_SKULL_API_KEY en Cloudflare." : "El modo tierno necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
+    const useIchika = mode === "ichika";
+    const apiKey = useIchika ? env.ICHIKA_GEMINI_API_KEY : useGroq ? env.APY_GROQ : useSkull ? env.GEMINI_SKULL_API_KEY : env.GEMINI_API_KEY;
+    if (!apiKey) return json({ok:false,error:useIchika ? "Ichika necesita el secreto ICHIKA_GEMINI_API_KEY en Cloudflare." : useGroq ? "El modo Tsundere necesita el secreto APY_GROQ en Cloudflare." : useSkull ? "Nino necesita el secreto GEMINI_SKULL_API_KEY en Cloudflare." : "El modo Yotsuba necesita el secreto GEMINI_API_KEY en Cloudflare."},503,cors);
 
     let messages = [];
     if (typeof body.message === "string" && body.message.trim()) {
@@ -293,8 +299,9 @@ export default {
       return json({ ok: false, error: "The last message must be from the user." }, 400, cors);
     }
 
-    const model = typeof env.GEMINI_MODEL === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(env.GEMINI_MODEL)
-      ? env.GEMINI_MODEL
+    const configuredModel = useIchika ? env.ICHIKA_GEMINI_MODEL : env.GEMINI_MODEL;
+    const model = typeof configuredModel === "string" && /^[a-zA-Z0-9._-]{1,80}$/.test(configuredModel)
+      ? configuredModel
       : DEFAULT_MODEL;
 
     const contents = messages.map(m => ({
@@ -327,7 +334,7 @@ export default {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: mode === "yotsuba" ? YOTSUBA_PROMPT : useSkull ? SKULL_PROMPT : SYSTEM_PROMPT }] },
+          systemInstruction: { parts: [{ text: useIchika ? ICHIKA_PROMPT : mode === "yotsuba" ? YOTSUBA_PROMPT : useSkull ? SKULL_PROMPT : SYSTEM_PROMPT }] },
           contents,
           generationConfig: {
             temperature: 0.85,
