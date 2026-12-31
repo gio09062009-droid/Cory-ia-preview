@@ -117,9 +117,9 @@
       const status=$("avatarStatus");
       try{
         if(!Player.isSupported())throw new Error("Este navegador no admite WebGL2.");
-        avatarPlayer=new Player($("coryAvatar"),{lang:"es",maxFrameRate:30,maxPixelRatio:1});
         const initialModelPath=modelPathForMode(personalityMode);
         if(!initialModelPath){$("coryAvatar").style.visibility="hidden";status.textContent="Modelo 2.5D de Ichika pendiente";status.style.color="#f0b2d5";return;}
+        avatarPlayer=new Player($("coryAvatar"),{lang:"es",maxFrameRate:30,maxPixelRatio:1});
         const model=await avatarPlayer.load(initialModelPath);
         avatarSpeech=createSpeech(avatarPlayer);
         avatarDriver=avatarPlayer.use({update(frame){
@@ -200,6 +200,7 @@
         if(!wanted){$("coryAvatar").style.visibility="hidden";$("avatarStatus").textContent="Modelo 2.5D de Ichika pendiente";$("avatarStatus").style.color="#f0b2d5";}
         else if(avatarPlayer){try{const model=await avatarPlayer.load(wanted);avatarSpeech=createSpeech(avatarPlayer);avatarMood={kind:"happy",elapsed:0,duration:5};$("avatarStatus").textContent=personalityMode==="yotsuba"?"Yotsuba Nakano 2.5D · En línea":"Nino Nakano 2.5D · En línea";$("avatarStatus").style.color="#b8ffd4";console.info("Character model loaded",model.name);}
           catch(error){personalityMode=previousMode;localStorage.setItem(MODE_KEY,personalityMode);try{history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");}catch{history=[];}renderHistory();updatePersonalityUI();toast("No se pudo cargar el modelo. Se conservó el personaje anterior.");console.error(error);}}
+        else{await initAvatar();}
         panel.classList.remove("switching");}
       closeMenu();toast(personalityMode==="yotsuba"?"Yotsuba Nakano activada":personalityMode==="ichika"?"Ichika Nakano activada":"Nino Nakano activada");
     }
@@ -274,7 +275,7 @@
         catch(error){setMicListening(false);toast("No se pudo iniciar el micrófono. Esperá un momento e intentá otra vez.");}
       });
     }
-    async function checkApi(){try{const r=await fetch(API_URL+"/health",{cache:"no-store"});const d=await r.json();ichikaApiConfigured=Boolean(r.ok&&d.ok&&d.ichikaConfigured);const button=document.querySelector('[data-sister="ichika"]');button.disabled=!ichikaApiConfigured;button.querySelector("small").textContent=ichikaApiConfigured?"IA lista · avatar pendiente":"API pendiente";if(personalityMode==="ichika"&&!ichikaApiConfigured){personalityMode="yotsuba";localStorage.setItem(MODE_KEY,personalityMode);history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");renderHistory();updatePersonalityUI();}setStatus(r.ok&&d.ok,r.ok&&d.ok?(d.ttsConfigured?"Nakano AI conectada · voz lista":"Nakano AI conectada · voz pendiente"):"API no disponible");}catch{ichikaApiConfigured=false;const button=document.querySelector('[data-sister="ichika"]');button.disabled=true;button.querySelector("small").textContent="API pendiente";setStatus(false,"Sin conexión con Nakano AI")}}
+    async function checkApi(){try{const r=await fetch(API_URL+"/health",{cache:"no-store"});const d=await r.json();ichikaApiConfigured=Boolean(r.ok&&d.ok&&d.ichikaConfigured);const button=document.querySelector('[data-sister="ichika"]');button.disabled=!ichikaApiConfigured;button.querySelector("small").textContent=ichikaApiConfigured?"IA lista · avatar pendiente":"API pendiente";if(personalityMode==="ichika"&&!ichikaApiConfigured){personalityMode="yotsuba";localStorage.setItem(MODE_KEY,personalityMode);history=JSON.parse(localStorage.getItem(activeHistoryKey())||"[]");renderHistory();updatePersonalityUI();await initAvatar();}setStatus(r.ok&&d.ok,r.ok&&d.ok?(d.ttsConfigured?"Nakano AI conectada · voz lista":"Nakano AI conectada · voz pendiente"):"API no disponible");}catch{ichikaApiConfigured=false;const button=document.querySelector('[data-sister="ichika"]');button.disabled=true;button.querySelector("small").textContent="API pendiente";setStatus(false,"Sin conexión con Nakano AI")}}
     async function enableNotifications(){if(!("Notification"in window)){toast("Tu navegador no admite notificaciones.");return}const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;if(permission!=="granted"){toast("No se concedió permiso para notificaciones.");return}notificationsUntil=Date.now()+15*60*1000;$("notificationPill").textContent="🔔 Activas · 15 min";$("notificationButton").textContent="Desactivar";clearTimeout(notificationTimer);notificationTimer=setTimeout(disableNotifications,15*60*1000);toast("Notificaciones activadas durante 15 minutos.")}
     function disableNotifications(){notificationsUntil=0;clearTimeout(notificationTimer);$("notificationPill").textContent="🔔 Notificaciones apagadas";$("notificationButton").textContent="Activar 15 min";toast("Notificaciones desactivadas.")}
     function notifyIncoming(text){if(notificationsUntil>Date.now()&&document.hidden&&"Notification"in window&&Notification.permission==="granted"){new Notification(personalityMode==="ichika"?"Ichika Nakano":personalityMode==="yotsuba"?"Yotsuba Nakano":personalityMode==="skull"?"Nino Nakano":"Nakano AI",{body:text.slice(0,120)})}}
