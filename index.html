@@ -99,7 +99,7 @@
     <div id="sisterNotice" class="pill" role="status" hidden></div>
     <section class="avatar-panel" aria-label="Avatar 2.5D de las hermanas Nakano"><canvas id="coryAvatar" aria-label="Avatar animado de Nakano AI"></canvas><span class="avatar-status" id="avatarStatus">Preparando avatar...</span><span class="avatar-credit">Avatar creado con IA · LivLiv</span></section>
     <section class="chat" aria-label="Conversación con las hermanas Nakano">
-      <div class="chat-top"><div><div class="chat-title" id="chatTitle">Chat privado con Yotsuba Nakano</div><div class="chat-sub" id="chatSub">Tu compañera dulce, alegre y siempre dispuesta a ayudarte.</div></div><div class="chat-actions"><button class="small-btn" id="audioButton" aria-label="Activar o desactivar voz">🔊 Voz</button><button class="small-btn" id="floatButton" title="Función futura" disabled>▣ Flotante</button></div></div>
+      <div class="chat-top"><div><div class="chat-title" id="chatTitle">Chat privado con Yotsuba Nakano</div><div class="chat-sub" id="chatSub">Tu compañera dulce, alegre y siempre dispuesta a ayudarte.</div></div><div class="chat-actions"><button class="small-btn" id="audioButton" aria-label="Activar o desactivar voz">🔊 Voz</button></div></div>
       <div class="messages" id="messages" aria-live="polite">
         <div class="welcome" id="welcome"><div class="spark">✦</div><h2>Hola...</h2><p>Me alegra verte por aquí. Podemos hablar tranquilamente; no hace falta tener un tema preparado.</p></div>
       </div>
@@ -360,7 +360,6 @@
     $("historyButton").addEventListener("click",openHistory);$("closeHistory").addEventListener("click",()=>$("historyModal").hidden=true);$("historyModal").addEventListener("click",e=>{if(e.target===$("historyModal"))$("historyModal").hidden=true});
     $("clearButton").addEventListener("click",()=>{if(confirm("¿Borrar la conversación de hoy? Las conversaciones archivadas no se eliminarán.")){history=[];saveHistory();renderHistory();toast("Conversación de hoy borrada.")}closeMenu()});
     $("notificationButton").addEventListener("click",()=>notificationsUntil>Date.now()?disableNotifications():enableNotifications());
-    $("floatButton").addEventListener("click",()=>toast("El modo flotante todavía está en desarrollo."));
     $("chatForm").addEventListener("submit",e=>{e.preventDefault();const text=$("messageInput").value.trim();if(!text)return;$("messageInput").value="";$("messageInput").style.height="auto";sendMessage(text)});
     $("messageInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px"});
     $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
